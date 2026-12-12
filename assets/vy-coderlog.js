@@ -214,8 +214,8 @@ window.VY_CL = {
       'Ters çevrilince: 8 7 6 5 5 4 3 2 1 0'],
      'Bu çıktıları programı derleyip çalıştırarak kontrol ettim.', [], '']
   }},
- {id:'cl-5', week:7, title:'İkili ağaç: AVL sağa döndürme', path:'5-avl-sag-rotasyon.c', videos:[], anim:[], out:1,
-  intro:'AVL ağacında sağa döndürme (right rotation) denemesi. Bu oynatma listesinde videosu yok ve AVL vize konusu değil (hoca heap\'e kadar işledi); finale çalışırken işine yarar.',
+ {id:'cl-5', week:8, title:'İkili ağaç: AVL sağa döndürme', path:'5-avl-sag-rotasyon.c', videos:[], anim:['a-avl-ekle'],
+  intro:'AVL ağacında sağa döndürme (right rotation) denemesi. Bu oynatma listesinde videosu yok. Hocanın rightRotate\'iyle aynı mantık; Hafta 8\'deki rotasyon şekilleriyle birlikte oku.',
   fns:{
    'struct node':['AVL düğümü: key, left, right ve height (yükseklik).', [], '', [], ''],
    'newNode':['Yeni düğüm açar; tek başına olduğu için height = 1.', [], 'Fonksiyonun sonundaki }; içindeki ; fazlalık ama zararsız.', [], ''],

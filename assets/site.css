@@ -260,6 +260,17 @@ footer.site{max-width:1080px;margin:0 auto;padding:28px max(20px,env(safe-area-i
 .vy .tn.leaf circle{fill:#FFF0B3}
 .vy .tn text{fill:var(--ink);font-family:var(--f-mono);font-size:12px;text-anchor:middle;font-weight:600}
 .vy .tn text.ti{fill:var(--muted);font-size:9.5px;font-weight:400}
+.vy .tn.red circle{fill:#D64541;stroke:#A93226}
+.vy .tn.blk circle{fill:#2B2F36;stroke:#111418}
+.vy .tn.red text:not(.ti),.vy .tn.blk text:not(.ti){fill:#fff}
+.vy .tn.ex rect{fill:#2B2F36}
+.vy .tn.hl circle{fill:#FFF3C4;stroke:#E0A800;stroke-width:2.6}
+.htab{display:grid;gap:5px;font-family:var(--f-mono);font-size:.84rem;overflow-x:auto;padding-block:4px}
+.hrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hrow .hi{min-width:2.4em;padding:2px 6px;border-radius:6px;background:var(--accent);color:#fff;text-align:center;font-weight:600}
+.hrow .hc{color:var(--muted);min-width:2.6em}
+.hrow .hn{border:1.5px solid var(--accent);border-radius:8px;padding:2px 8px;background:#fff}
+.hrow .ha{color:var(--muted)}
 .vy .btn{font-size:.92rem;padding:7px 14px}
 .vy .toolbar{justify-content:flex-start}
 .vy .out{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:4px;overflow-x:auto}
@@ -418,6 +429,10 @@ button.linklike:hover{text-decoration:underline}
 .anim-svg .tn.sw circle{fill:#FDEDEB;stroke:#C0392B;stroke-width:2.2}
 .anim-svg .tn.gone circle{fill:#FDEDEB;stroke:#C0392B;stroke-dasharray:4 3}
 .anim-svg .tn.fresh circle{stroke-dasharray:4 3}
+.anim-svg .tn.red circle{fill:#D64541;stroke:#A93226}
+.anim-svg .tn.blk circle{fill:#2B2F36;stroke:#111418}
+.anim-svg .tn.red text:not(.ix),.anim-svg .tn.blk text:not(.ix){fill:#fff}
+.anim-svg .tn.red.hl circle,.anim-svg .tn.blk.hl circle{stroke:#E0A800;stroke-width:4}
 .anim-svg .cell rect{fill:#fff;stroke:#9AA3B5;stroke-width:1.4}
 .anim-svg .cell text{font-size:13px;font-weight:600;text-anchor:middle;fill:var(--ink)}
 .anim-svg .cell.hl rect{fill:#FFF3C4;stroke:#E0A800;stroke-width:2}

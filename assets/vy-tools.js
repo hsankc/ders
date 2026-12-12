@@ -4,21 +4,27 @@
   function svgTree(root, o){
     o = o || {};
     if(!root) return '<p class="muted" style="text-align:center">(boş ağaç)</p>';
-    var i = 0, maxD = 0, ns = [];
-    (function w(n, d){ if(!n) return; w(n.l, d+1); n.x = i++; n.d = d; if(d > maxD) maxD = d; ns.push(n); w(n.r, d+1); })(root, 0);
+    var i = 0, maxD = 0, ns = [], prev = null;
+    // external düğümler (kare) yarım genişlik kaplar
+    (function w(n, d){ if(!n) return; w(n.l, d+1); if(prev) i += (prev.ex || n.ex) ? 0.6 : 1; n.x = i; prev = n; n.d = d; if(d > maxD) maxD = d; ns.push(n); w(n.r, d+1); })(root, 0);
     var SX = 44, SY = 58, R = 18, PAD = 24;
-    var W = PAD*2 + (i-1)*SX, H = PAD*2 + maxD*SY + (o.idx ? 12 : 0);
+    var W = PAD*2 + i*SX, H = PAD*2 + maxD*SY + (o.idx ? 12 : 0);
     var px = function(n){ return PAD + n.x*SX; }, py = function(n){ return PAD + n.d*SY; };
     var e = '', c = '';
     ns.forEach(function(n){ [n.l, n.r].forEach(function(ch){ if(ch) e += '<line class="te" x1="'+px(n)+'" y1="'+py(n)+'" x2="'+px(ch)+'" y2="'+py(ch)+'"/>'; }); });
+    var subs = ns.some(function(n){ return n.s != null; });
+    if(subs) H += 12;
     ns.forEach(function(n){
       var leaf = !n.l && !n.r;
-      c += '<g class="tn'+(o.leaves && leaf ? ' leaf' : '')+'"><circle cx="'+px(n)+'" cy="'+py(n)+'" r="'+R+'"/>' +
+      if(n.ex){ c += '<g class="tn ex"><rect x="'+(px(n)-7)+'" y="'+(py(n)-7)+'" width="14" height="14" rx="2"/></g>'; return; }
+      c += '<g class="tn'+(o.leaves && leaf ? ' leaf' : '')+(n.c === 'r' ? ' red' : n.c === 'b' ? ' blk' : '')+(n.hl ? ' hl' : '')+'"><circle cx="'+px(n)+'" cy="'+py(n)+'" r="'+R+'"/>' +
            '<text x="'+px(n)+'" y="'+py(n)+'" dy="0.35em">'+n.k+'</text>' +
-           (o.idx ? '<text class="ti" x="'+px(n)+'" y="'+(py(n)+R+11)+'">'+n.i+'</text>' : '') + '</g>';
+           (o.idx ? '<text class="ti" x="'+px(n)+'" y="'+(py(n)+R+11)+'">'+n.i+'</text>' : '') +
+           (n.s != null ? '<text class="ti" x="'+px(n)+'" y="'+(py(n)+R+11)+'">'+n.s+'</text>' : '') + '</g>';
     });
     return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="'+(o.label||'ikili ağaç')+'">'+e+c+'</svg>';
   }
+  window.VY_SVGTREE = svgTree;
   function heapTree(a){
     var ns = a.map(function(k, i){ return {k:k, i:i}; });
     ns.forEach(function(n, i){ n.l = ns[2*i+1] || null; n.r = ns[2*i+2] || null; });
@@ -81,14 +87,19 @@
     return {a:a, steps:steps};
   }
 
-  // "50(25(,30),90)" biçimindeki ağaç tanımını okur
+  // "50(25(,30),90)" biçimindeki ağaç tanımını okur.
+  // Anahtarın arkasına r / b (kırmızı / siyah), * (vurgu) ve {etiket} (altına yazı) eklenebilir: "70b{h=3}(50r,90r*)". x = external düğüm.
   function parseTree(s){
     s = s.replace(/\s+/g, ''); var i = 0;
     function node(){
+      if(s[i] === 'x'){ i++; return {ex:true, k:'', l:null, r:null}; }
       var m = s.slice(i).match(/^-?\d+/);
       if(!m) return null;
       i += m[0].length;
       var n = {k:+m[0], l:null, r:null};
+      if(s[i] === 'r' || s[i] === 'b'){ n.c = s[i]; i++; }
+      if(s[i] === '*'){ n.hl = true; i++; }
+      if(s[i] === '{'){ var e = s.indexOf('}', i); n.s = s.slice(i + 1, e); i = e + 1; }
       if(s[i] === '('){ i++; n.l = node(); if(s[i] === ',') i++; n.r = node(); if(s[i] === ')') i++; }
       return n;
     }
@@ -97,6 +108,35 @@
   document.querySelectorAll('[data-tree]').forEach(function(el){
     el.innerHTML = svgTree(parseTree(el.dataset.tree), {leaves:!!el.dataset.leaves, label:'ikili ağaç'});
   });
+
+  // ---- AVL ve red-black: dersin kodunun JavaScript karşılığı (vy-alg.js) ----
+  var ALG = window.VY_ALG;
+  function avlView(n, mode){         // mode: 'h' yükseklik, 'b' denge
+    return n ? {k:n.k, s:mode === 'b' ? (ALG.avlBal(n) > 0 ? '+' : '') + ALG.avlBal(n) : 'h=' + n.h, l:avlView(n.l, mode), r:avlView(n.r, mode)} : null;
+  }
+  function rbView(n, exts){
+    if(!n) return null;
+    if(n.ex) return exts ? {ex:true, k:'', l:null, r:null} : null;
+    return {k:n.k, c:n.c, l:rbView(n.l, exts), r:rbView(n.r, exts)};
+  }
+  function avlBuild(ops, log){
+    var r = null;
+    ops.forEach(function(o){ var L = []; if(o.d) r = ALG.avlDelete(r, o.k, L); else r = ALG.avlInsert(r, o.k, L); if(log) log.push({o:o, L:L, pre:ALG.avlPre(r).join(' ')}); });
+    return r;
+  }
+  function rbBuild(ops, log){
+    var T = ALG.rbTree();
+    ops.forEach(function(o){ var L = []; if(o.d) ALG.rbDelete(T, o.k, L); else ALG.rbInsert(T, o.k, L); if(log) log.push({o:o, L:L}); });
+    return T;
+  }
+  function ops(s){ return (s.match(/[-sd]?\d+/g) || []).map(function(t){ var d = t[0] === 's' || t[0] === 'd' || t[0] === '-'; return {d:d, k:+t.replace(/^[-sd]/, '')}; }); }
+  document.querySelectorAll('[data-avl]').forEach(function(el){
+    el.innerHTML = svgTree(avlView(avlBuild(ops(el.dataset.avl)), el.dataset.mode), {label:'AVL ağacı: ' + el.dataset.avl});
+  });
+  document.querySelectorAll('[data-rb]').forEach(function(el){
+    el.innerHTML = svgTree(rbView(rbBuild(ops(el.dataset.rb)).root, !!el.dataset.ext), {label:'red-black ağaç: ' + el.dataset.rb});
+  });
+  window.VY_TREEVIEW = {avlView:avlView, rbView:rbView, avlBuild:avlBuild, rbBuild:rbBuild, ops:ops, parseTree:parseTree};
 
   // statik çizimler
   document.querySelectorAll('[data-heap]').forEach(function(el){
@@ -144,6 +184,96 @@
   document.getElementById('bdel').addEventListener('keydown', function(e){ if(e.key === 'Enter') runDel(); });
   runBst();
 
+  // ---- AVL aracı ----
+  function rotTxt(L){
+    return L.map(function(x){
+      if(x.cas) return '<b>' + x.cas + '</b> durumu (' + x.at + '\'de denge bozuldu)';
+      if(x.rot) return x.at + '\'e ' + x.rot + ' rotasyon → ' + x.up + ' yukarı çıktı';
+      if(x.copy != null) return 'iki çocuklu: sağ alt ağacın en küçüğü ' + x.copy + ', ' + x.into + '\'in yerine yazıldı';
+      return '';
+    }).join(' · ');
+  }
+  function avlTool(){
+    var inp = document.getElementById('avlin'); if(!inp) return;
+    function run(){
+      var log = [], r = avlBuild(ops(inp.value), log);
+      var mode = document.getElementById('avlmode').value;
+      document.getElementById('avltree').innerHTML = svgTree(avlView(r, mode), {label:'AVL'});
+      document.getElementById('avlout').innerHTML = r ? '<span><b>preorder (yükseklik)</b> ' + ALG.avlPre(r).join(' ') + '</span>' : '<span>(boş ağaç)</span>';
+      document.getElementById('avlsteps').innerHTML = log.map(function(s){
+        return '<span><b>' + (s.o.d ? 'sil ' : 'ekle ') + s.o.k + '</b>: ' + (s.L.length ? rotTxt(s.L) : 'rotasyon yok') + '</span>';
+      }).join('');
+    }
+    document.getElementById('avlgo').addEventListener('click', run);
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') run(); });
+    document.getElementById('avlmode').addEventListener('change', run);
+    run();
+  }
+  avlTool();
+
+  // ---- red-black aracı ----
+  function rbTxt(L){
+    return L.map(function(x){
+      if(x.cas) return '<b>case ' + x.cas + '</b>' + (x.cas === 1 ? ' (amca ' + x.uncle + ' kırmızı: renk değiştir, x dedeye çıkar)' : x.cas === 2 ? ' (zikzak: x ebeveynine çıkar, döndür)' : ' (düz çizgi: ebeveyn siyah, dede kırmızı, dedede döndür)');
+      if(x.dcas) return '<b>silme case ' + x.dcas + '</b>';
+      if(x.rot) return x.at + '\'e ' + x.rot + ' rotasyon';
+      if(x.copy != null) return x.copy + ' anahtarı ' + x.into + '\'in yerine yazıldı (y silindi)';
+      if(x.dup != null) return x.dup + ' zaten var, eklenmedi';
+      return '';
+    }).join(' → ');
+  }
+  function rbTool(){
+    var inp = document.getElementById('rbin'); if(!inp) return;
+    function run(){
+      var log = [], T = rbBuild(ops(inp.value), log), ex = document.getElementById('rbext').checked, ck = ALG.rbCheck(T);
+      document.getElementById('rbtree').innerHTML = svgTree(rbView(T.root, ex), {label:'red-black'});
+      document.getElementById('rbout').innerHTML = T.root ?
+        '<span><b>preorder</b> ' + ALG.rbPre(T.root).filter(function(x){ return x !== 'ex'; }).map(function(x){ return x.slice(0, -1) + (x.slice(-1) === 'r' ? '(R)' : '(B)'); }).join(' ') + '</span>' +
+        '<span><b>red_black_tree_mi</b> ' + (ck.ok ? 1 : 0) + ' · <b>siyah yükseklik</b> (kök ve external dahil) ' + ck.bh + '</span>' : '<span>(boş ağaç)</span>';
+      document.getElementById('rbsteps').innerHTML = log.map(function(s){
+        return '<span><b>' + (s.o.d ? 'sil ' : 'ekle ') + s.o.k + '</b>: ' + (s.L.length ? rbTxt(s.L) : (s.o.d ? 'düzeltme gerekmedi' : 'ebeveyn siyah, düzeltme yok')) + '</span>';
+      }).join('');
+    }
+    document.getElementById('rbgo').addEventListener('click', run);
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') run(); });
+    document.getElementById('rbext').addEventListener('change', run);
+    run();
+  }
+  rbTool();
+
+  // ---- hash aracı ----
+  var esc2 = function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  function htabHtml(t){
+    return '<div class="htab">' + t.rows.map(function(r, i){
+      return '<div class="hrow"><span class="hi">' + i + '</span><span class="hc">(' + r.count + ')</span>' + (r.list.length ? r.list.map(function(k){ return '<span class="hn">' + esc2(k) + '</span>'; }).join('<span class="ha">→</span>') : '<span class="muted">NULL</span>') + '</div>';
+    }).join('') + '</div>';
+  }
+  // sayfadaki sabit tablolar: data-hash="multiplier,uzunluk" data-keys="..." [data-grow="m,n"] [data-del="..."]
+  document.querySelectorAll('[data-hash]').forEach(function(el){
+    var mn = el.dataset.hash.split(',').map(Number), t = ALG.hashTable(mn[0], mn[1]);
+    (el.dataset.keys || '').split(/[\s,]+/).filter(Boolean).forEach(function(k){ ALG.hashInsert(t, k); });
+    if(el.dataset.grow){ var g = el.dataset.grow.split(',').map(Number); t = ALG.hashGrow(t, g[0], g[1]); }
+    (el.dataset.del || '').split(/[\s,]+/).filter(Boolean).forEach(function(k){ ALG.hashDelete(t, k); });
+    el.innerHTML = htabHtml(t);
+  });
+  function hashTool(){
+    var inp = document.getElementById('hsin'); if(!inp) return;
+    function run(){
+      var m = parseInt(document.getElementById('hsm').value, 10) || 3, n = parseInt(document.getElementById('hsn').value, 10) || 5;
+      var keys = inp.value.split(/[\s,]+/).filter(Boolean), t = ALG.hashTable(m, n), rows = [];
+      keys.forEach(function(k){
+        var h = ALG.hash(k, m, n), r = ALG.hashInsert(t, k);
+        rows.push('<tr><td><b>' + esc2(k) + '</b></td><td class="mono" style="font-size:.82rem">' + h.steps.map(function(s){ return '(' + s.c + ' + ' + m + '·' + s.old + ') % ' + n + ' = ' + s.val; }).join(' → ') + '</td><td class="n">' + h.v + (r.ok ? '' : ' <span class="muted">(zaten var)</span>') + '</td></tr>');
+      });
+      document.getElementById('hscalc').innerHTML = '<div class="tblw"><table><thead><tr><th>Anahtar</th><th>value = (anahtar[i] + multiplier·value) % tablo_uzunlugu</th><th>İndeks</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+      document.getElementById('hstable').innerHTML = htabHtml(t);
+    }
+    document.getElementById('hsgo').addEventListener('click', run);
+    ['hsin', 'hsm', 'hsn'].forEach(function(id){ document.getElementById(id).addEventListener('keydown', function(e){ if(e.key === 'Enter') run(); }); });
+    run();
+  }
+  hashTool();
+
   // kısa cevaplı sorular
   var Q = [
     ['Dengeli ikili ağaç nedir?', 'Her düğümün sol ve sağ alt ağaçları arasındaki yükseklik farkı en fazla 1 olan ağaç.'],
@@ -175,7 +305,16 @@
     ['Dengeli BST\'de iki yaprağın köke uzaklık farkı en fazla 1 midir?', 'Hayır. Denge koşulu alt ağaç yüksekliklerinde; yaprak derinlikleri 2 ve daha fazla farklı olabilir.'],
     ['Bir fonksiyonda yerel değişkenin adresini geri döndürmek anlamsal hataya yol açar mı?', 'Evet. Fonksiyon bitince yerel değişkenin stack\'teki yeri geri verilir, adres geçersiz kalır.'],
     ['int a=10; int *p=&a; int **q=&p; için *q ve **q nedir?', '*q = p = a\'nın adresi, **q = a\'nın değeri (10).'],
-    ['Bellek sızıntısı (memory leak) nedir?', 'malloc ile ayrılan bloğun adresini kaybedip free etmemek; o bellek program bitene kadar kullanılamaz.']
+    ['Bellek sızıntısı (memory leak) nedir?', 'malloc ile ayrılan bloğun adresini kaybedip free etmemek; o bellek program bitene kadar kullanılamaz.'],
+    ['Hash tablosunda chaining nedir?', 'Aynı göze düşen anahtarlar o gözün bağlı listesinde tutulur; çakışma listeye ekleyerek çözülür.'],
+    ['Dersteki hash fonksiyonu nasıl hesaplanır?', 'value = 0 ile başlar; her harf için value = (harf + multiplier·value) % tablo_uzunlugu.'],
+    ['Linear probing nedir?', 'Göz doluysa sıradaki gözlere (i+1, i+2 … mod m) bakıp ilk boş göze yerleştirmek.'],
+    ['AVL ağacında bir düğümün denge değeri hangi değerleri alabilir?', '−1, 0 veya +1 (sol alt ağaç yüksekliği − sağ alt ağaç yüksekliği).'],
+    ['AVL ağacına eklemenin ve AVL ağacının yüksekliğinin karmaşıklığı nedir?', 'İkisi de O(log n).'],
+    ['AVL\'de sol-sağ durumunda hangi rotasyonlar yapılır?', 'Önce sol çocukta sol rotasyon, sonra dengesi bozulan düğümde sağ rotasyon.'],
+    ['Red-black ağaçta yeni düğüm hangi renkte eklenir, neden?', 'Kırmızı. Siyah eklenseydi o yoldaki siyah düğüm sayısı artar, "her yolda siyah sayısı aynı" kuralı bozulurdu.'],
+    ['Red-black ağaçta eklemeden sonra amca kırmızıysa ne yapılır?', 'Case 1: ebeveyn ve amca siyah, dede kırmızı yapılır; x dedeye çıkar ve kontrol yukarıda sürer. Rotasyon yok.'],
+    ['"Red-black ağaçta parent siyahsa sağ child siyah olamaz" doğru mu?', 'Yanlış. Kural kırmızı düğümün çocuklarının siyah olmasıdır; siyah düğümün siyah çocuğu olabilir.']
   ];
   var esc = function(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
   document.getElementById('quiz').innerHTML = Q.map(function(q, i){

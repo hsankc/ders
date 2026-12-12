@@ -139,8 +139,9 @@
     var w = Math.max(200, 60 + Math.max(1, i) * SX), h = 96 + maxD * SY + 30, body = '';
     Object.keys(P).forEach(function(id){ var nd = st.nodes[id]; [nd.l, nd.r].forEach(function(c){ if(c != null && P[c]) body += '<line class="te' + ((st.path || []).indexOf(c) >= 0 ? ' on' : '') + '" x1="' + px(id) + '" y1="' + py(id) + '" x2="' + px(c) + '" y2="' + py(c) + '"/>'; }); });
     Object.keys(P).forEach(function(id){
-      var nd = st.nodes[id], cls = 'tn' + ((st.hl || []).indexOf(id) >= 0 ? ' hl' : '') + ((st.vis || []).indexOf(id) >= 0 ? ' vis' : '') + ((st.gone || []).indexOf(id) >= 0 ? ' gone' : '') + (P[id].loose ? ' fresh' : '');
-      body += '<g class="' + cls + '"><circle cx="' + px(id) + '" cy="' + py(id) + '" r="' + R + '"/><text x="' + px(id) + '" y="' + (py(id) + 4) + '">' + esc(nd.k) + '</text></g>';
+      var nd = st.nodes[id], cls = 'tn' + ((st.hl || []).indexOf(id) >= 0 ? ' hl' : '') + ((st.vis || []).indexOf(id) >= 0 ? ' vis' : '') + ((st.gone || []).indexOf(id) >= 0 ? ' gone' : '') + (P[id].loose ? ' fresh' : '') + (nd.c === 'r' ? ' red' : nd.c === 'b' ? ' blk' : '');
+      body += '<g class="' + cls + '"><circle cx="' + px(id) + '" cy="' + py(id) + '" r="' + R + '"/><text x="' + px(id) + '" y="' + (py(id) + 4) + '">' + esc(nd.k) + '</text>' +
+        (nd.s != null ? '<text class="ix" x="' + px(id) + '" y="' + (py(id) + R + 13) + '">' + esc(nd.s) + '</text>' : '') + '</g>';
       var tags = pm[id] || [];
       if(tags.length){ var t = tags.join(', '), tw = t.length * 7 + 12; body += '<g class="ptr' + (tags.indexOf('kok') >= 0 ? ' main' : '') + '"><rect x="' + (px(id) - tw / 2) + '" y="' + (py(id) - R - 24) + '" width="' + tw + '" height="17" rx="8"/><text x="' + px(id) + '" y="' + (py(id) - R - 12) + '">' + esc(t) + '</text></g>'; }
     });
@@ -1031,6 +1032,241 @@
       r.f('while(iter!=NULL)', 'iter NULL: bütün düğümler başa alındı.', st, {});
       st.ptrs = {head_of_list: st.ptrs.head_of_list}; st.hl = [];
       r.f(null, 'Bitti: ' + printList(st, st.ptrs.head_of_list) + '. Hocanın liste_ters_cevir\'i aynı sonucu boş listede çökmeden verir.', st, {});
+    }});
+
+  // ================= FİNAL: HASH, AVL, RED-BLACK =================
+  // hash tablosu: st = {rows:[{c, list:[k]}], cur:göz, hl:[göz, sıra], nw:[göz, sıra]}
+  function drawHash(st){
+    var CW = 96, AG = 30, RH = 40, x0 = 16, maxLen = 1, body = '';
+    st.rows.forEach(function(r){ maxLen = Math.max(maxLen, r.list.length); });
+    var w = x0 + 96 + maxLen * (CW + AG) + 20, h = 16 + st.rows.length * RH + 10;
+    st.rows.forEach(function(r, i){
+      var y = 12 + i * RH;
+      body += '<g class="cell' + (st.cur === i ? ' hl' : '') + '"><rect x="' + x0 + '" y="' + y + '" width="40" height="30" rx="6"/><text x="' + (x0 + 20) + '" y="' + (y + 20) + '">' + i + '</text></g>';
+      body += '<text class="lbl" x="' + (x0 + 48) + '" y="' + (y + 20) + '">(' + r.c + ')</text>';
+      var x = x0 + 96;
+      if(!r.list.length) body += '<text class="lbl" x="' + x + '" y="' + (y + 20) + '">NULL</text>';
+      r.list.forEach(function(k, j){
+        if(j) body += '<path class="arr" d="M' + (x - AG + 2) + ',' + (y + 15) + ' L' + (x - 2) + ',' + (y + 15) + '" marker-end="url(#ah)"/>';
+        var on = st.hl && st.hl[0] === i && st.hl[1] === j, nw = st.nw && st.nw[0] === i && st.nw[1] === j;
+        body += '<g class="node' + (on ? ' hl' : '') + (nw ? ' fresh' : '') + '"><rect x="' + x + '" y="' + y + '" width="' + CW + '" height="30" rx="7"/><text x="' + (x + CW / 2) + '" y="' + (y + 20) + '" class="k">' + esc(k) + '</text></g>';
+        x += CW + AG;
+      });
+    });
+    return svg(w, h, body);
+  }
+  DRAW.hash = drawHash;
+  var ALG = window.VY_ALG;
+
+  var C_HASH = ['unsigned hash(char *anahtar, int multiplier, int table_size){', '    int i=0;', '    unsigned int value=0;', '    while(anahtar[i]){', '        value = (anahtar[i]+multiplier*value)% table_size;', '        i++;', '    }', '    return value;', '}',
+    'int insert(char *anahtar, struct CELL **liste_basi){', '    if(*liste_basi==NULL){', '        *liste_basi=(struct CELL*)malloc(sizeof(struct CELL));', '        (*liste_basi)->anahtar=(char*)malloc((strlen(anahtar)+1)*sizeof(char));', '        strcpy((*liste_basi)->anahtar,anahtar);', '        (*liste_basi)->next=NULL;', '        return 1;', '    }', '    else if(strcmp(anahtar,(*liste_basi)->anahtar))', '        return insert(anahtar, &((*liste_basi)->next));', '    else return 0;', '}',
+    'void insert_hash_table(struct hash_tablosu *hash_table, char *anahtar){', '    int hash_index = hash(anahtar, hash_table->multiplier,', '            hash_table->tablo_uzunlugu);', '    if(insert(anahtar,&((hash_table->tablo_basi +hash_index)->header)))', '        (hash_table->tablo_basi +hash_index)->counter++;', '}'].join('\n');
+  def({id:'a-hash-ekle', week:7, title:'Hash tablosuna ekleme (chaining)', view:'hash', file:'h7-hash',
+    desc:'Önce hash fonksiyonu anahtarın harflerinden gözü hesaplar; sonra özyinelemeli insert o gözün listesinde sona kadar yürür, aynı anahtar yoksa sona yeni düğüm ekler ve counter artar.',
+    inputs:[['var', 'Tablodaki anahtarlar', 'istanbul izmir tekirdag adana samsun kocaeli kayseri'], ['m', 'multiplier', '3'], ['n', 'tablo_uzunlugu', '5'], ['yeni', 'Eklenecek anahtar', 'everest']],
+    code: C_HASH,
+    run: function(p, r){
+      var m = nums(p.m)[0] || 3, n = nums(p.n)[0] || 5, key = (String(p.yeni).trim().split(/\s+/)[0]) || 'everest';
+      var t = ALG.hashTable(m, n);
+      String(p['var']).split(/[\s,]+/).filter(Boolean).forEach(function(k){ ALG.hashInsert(t, k); });
+      var st = {rows: t.rows.map(function(x){ return {c:x.count, list:x.list.slice()}; }), cur:null, hl:null, nw:null};
+      r.f('void insert_hash_table', 'insert_hash_table(htable, "' + key + '") çağrıldı. Önce gözü bulmak için hash.', st, {anahtar:'"' + key + '"'});
+      var hs = ALG.hash(key, m, n);
+      r.f('unsigned hash', 'hash("' + key + '", ' + m + ', ' + n + '): value = 0 ile başlıyor.', st, {value:0});
+      hs.steps.forEach(function(s){
+        r.f('value = (anahtar[i]+multiplier*value)% table_size;', 'i = ' + s.i + ', anahtar[i] = \'' + s.ch + '\' = ' + s.c + ': (' + s.c + ' + ' + m + '·' + s.old + ') % ' + n + ' = ' + s.val + '.', st, {i:s.i, 'anahtar[i]':s.c, value:s.val});
+      });
+      r.f('return value;', '\\0\'a gelindi. Göz: ' + hs.v + '.', st, {value:hs.v});
+      var row = hs.v, list = st.rows[row].list; st.cur = row;
+      r.f('if(insert(anahtar,&((hash_table->tablo_basi +hash_index)->header)))', hs.v + '. gözün listesinin başının adresiyle insert çağrılıyor.', st, {hash_index:row});
+      for(var j = 0; j <= list.length; j++){
+        if(j === list.length){
+          r.f('if(*liste_basi==NULL){', (j ? 'Listenin sonundaki next' : 'Göz boş: header') + ' NULL. Buraya eklenecek.', st, {hash_index:row});
+          list.push(key); st.nw = [row, j]; st.hl = [row, j];
+          r.f('*liste_basi=(struct CELL*)malloc(sizeof(struct CELL));', 'Yeni düğüm için malloc; ' + (j ? 'önceki düğümün next\'i' : 'header') + ' artık onu gösteriyor.', st, {});
+          r.f('(*liste_basi)->anahtar=(char*)malloc((strlen(anahtar)+1)*sizeof(char));', 'String için strlen + 1 = ' + (key.length + 1) + ' byte (sondaki \\0 dahil).', st, {});
+          r.f('strcpy((*liste_basi)->anahtar,anahtar);', '"' + key + '" kopyalandı, next = NULL.', st, {});
+          r.f('return 1;', 'Eklendi: 1 döndü.', st, {});
+          st.rows[row].c++;
+          r.f('(hash_table->tablo_basi +hash_index)->counter++;', hs.v + '. gözün sayacı ' + st.rows[row].c + ' oldu.', st, {counter:st.rows[row].c});
+          break;
+        }
+        st.hl = [row, j];
+        if(list[j] === key){ r.f('else return 0;', '"' + key + '" listede zaten var: eklenmedi, 0 döndü; counter değişmez.', st, {}); break; }
+        r.f('else if(strcmp(anahtar,(*liste_basi)->anahtar))', '"' + key + '" ile "' + list[j] + '" farklı (strcmp ≠ 0): bu düğümün next alanının adresiyle insert tekrar çağrılıyor.', st, {'*liste_basi':'"' + list[j] + '"'});
+      }
+      st.hl = null; st.cur = null;
+      r.f(null, 'Bitti. Ekleme ortalama O(1): hash hesabı + bir gözün kısa listesi. Bütün anahtarlar aynı göze düşerse O(n).', st, {});
+    }});
+
+  // AVL: düğümler {k, l, r, h, s}; ebeveyn bağlantısı rotasyon anında güncellenir
+  var C_AVL = ['struct node *rightRotate(struct node *y){', '    struct node *x=y->left;', '    struct node *T= x->right;', '    x->right = y;', '    y->left = T;', '    y->height = max(height(y->left),height(y->right))+1;', '    x->height = max(height(x->left),height(x->right))+1;', '    return x;', '}',
+    'struct node *leftRotate(struct node *x){', '    struct node *y=x->right;', '    struct node *T=y->left;', '    y->left=x;', '    x->right=T;', '    x->height = max(height(x->left),height(x->right))+1;', '    y->height = max(height(y->left),height(y->right))+1;', '    return y;', '}',
+    'struct node* insert(struct node* node, int key){', '    int balance;', '    if(node == NULL) return newNode(key);', '    if(key < node->key) node->left = insert(node->left,key);', '    else node->right = insert(node->right,key);', '    node->height=max(height(node->left),height(node->right))+1;', '    balance=getBalance(node);', '    // sol-sol durumu', '    if(balance>1 && key < node->left->key)', '        return rightRotate(node);', '    // sag-sag durumu', '    if(balance<-1 && key > node->right->key)', '        return leftRotate(node);', '    // sol-sag durumu', '    if(balance>1 && key > node->left->key){', '        node->left = leftRotate(node->left);', '        return rightRotate(node);', '    }', '    // sag-sol durumu', '    if(balance <-1 && key < node->right->key){', '        node->right = rightRotate(node->right);', '        return leftRotate(node);', '    }', '    return node;', '}'].join('\n');
+  function aH(st, id){ return id == null ? 0 : st.nodes[id].h; }
+  function aUpd(st, id){ var nd = st.nodes[id]; nd.h = Math.max(aH(st, nd.l), aH(st, nd.r)) + 1; nd.s = 'h=' + nd.h; }
+  function aPar(st, id){ var f = null; Object.keys(st.nodes).forEach(function(k){ if(st.nodes[k].l === id || st.nodes[k].r === id) f = k; }); return f; }
+  function aLink(st, par, oldId, newId){ if(par == null) st.root = newId; else if(st.nodes[par].l === oldId) st.nodes[par].l = newId; else st.nodes[par].r = newId; }
+  function aRot(st, top, dir, r){   // dir 'R': top'ta sağ rotasyon (sol çocuk çıkar), 'L': sol rotasyon
+    var par = aPar(st, top), nd = st.nodes[top], up = dir === 'R' ? nd.l : nd.r, T = dir === 'R' ? st.nodes[up].r : st.nodes[up].l;
+    if(r){
+      st.ptrs = {kok: st.root}; st.ptrs[dir === 'R' ? 'y' : 'x'] = top; st.ptrs[dir === 'R' ? 'x' : 'y'] = up; if(T != null) st.ptrs.T = T; st.hl = [top, up];
+      r.f(dir === 'R' ? 'struct node *x=y->left;' : 'struct node *y=x->right;', (dir === 'R' ? 'rightRotate(' : 'leftRotate(') + nd.k + '): ' + (dir === 'R' ? 'sol' : 'sağ') + ' çocuk ' + K(st, up) + ' yukarı çıkacak. T = ' + K(st, T) + (dir === 'R' ? ' (x\'in sağı) y\'nin soluna geçecek.' : ' (y\'nin solu) x\'in sağına geçecek.'), st, {});
+    }
+    if(dir === 'R'){ st.nodes[up].r = top; nd.l = T; } else { st.nodes[up].l = top; nd.r = T; }
+    aUpd(st, top); aUpd(st, up); aLink(st, par, top, up);
+    if(r){
+      st.ptrs = {kok: st.root}; st.ptrs[dir === 'R' ? 'x' : 'y'] = up; st.hl = [up];
+      r.f(dir === 'R' ? 'return x;' : 'return y;', 'Rotasyon bitti: önce aşağı inen ' + nd.k + ' (h=' + nd.h + '), sonra yukarı çıkan ' + K(st, up) + ' (h=' + st.nodes[up].h + ') güncellendi. Dönen ' + K(st, up) + (par == null ? ' artık kök.' : ', ' + K(st, par) + ' düğümünün çocuğu olarak yazılıyor.'), st, {});
+    }
+    return up;
+  }
+  function aIns(st, id, key, r, par, side){
+    if(id == null){
+      var nid = 'v' + st._n++; st.nodes[nid] = {k:key, l:null, r:null, h:1, s:'h=1'};
+      if(par == null) st.root = nid; else st.nodes[par][side] = nid;
+      if(r){ st.ptrs = {kok: st.root}; st.hl = [nid]; r.f('if(node == NULL) return newNode(key);', 'node NULL: newNode(' + key + ') ile yaprak açıldı (height 1)' + (par == null ? ', ağacın kökü oldu.' : ' ve ' + K(st, par) + ' düğümünün ' + (side === 'l' ? 'soluna' : 'sağına') + ' yazıldı.'), st, {key:key}); }
+      return nid;
+    }
+    var nd = st.nodes[id];
+    if(r){ st.ptrs = {kok: st.root, node: id}; st.hl = [id]; st.path.push(id); }
+    if(key < nd.k){
+      if(r) r.f('if(key < node->key) node->left = insert(node->left,key);', key + ' < ' + nd.k + ': insert(node->left, ' + key + ') ile sola iniliyor.', st, {node:nd.k, key:key});
+      aIns(st, nd.l, key, r, id, 'l');
+    } else {
+      if(r) r.f('else node->right = insert(node->right,key);', key + ' ≥ ' + nd.k + ': insert(node->right, ' + key + ') ile sağa iniliyor.', st, {node:nd.k, key:key});
+      aIns(st, nd.r, key, r, id, 'r');
+    }
+    aUpd(st, id);
+    var b = aH(st, nd.l) - aH(st, nd.r);
+    if(r){
+      st.ptrs = {kok: st.root, node: id}; st.hl = [id]; st.path = st.path.filter(function(x){ return x !== id; });
+      r.f('node->height=max(height(node->left),height(node->right))+1;', 'Özyinelemeden ' + nd.k + ' düğümüne dönüldü. height = max(' + aH(st, nd.l) + ', ' + aH(st, nd.r) + ') + 1 = ' + nd.h + '.', st, {node:nd.k});
+      r.f('balance=getBalance(node);', 'balance = height(sol) − height(sağ) = ' + aH(st, nd.l) + ' − ' + aH(st, nd.r) + ' = ' + b + (Math.abs(b) <= 1 ? '. Dengeli: dört if de yanlış, return node.' : '. Denge bozuldu!'), st, {node:nd.k, balance:b});
+    }
+    if(b > 1 && key < st.nodes[nd.l].k){
+      if(r) r.f('if(balance>1 && key < node->left->key)', 'sol-sol: balance ' + b + ' ve ' + key + ' < ' + K(st, nd.l) + ' (sol çocuğun soluna eklenmiş). Tek sağ rotasyon.', st, {balance:b});
+      var u1 = aRot(st, id, 'R', r);
+      if(r) r.f('return rightRotate(node);', 'rightRotate\'in döndürdüğü ' + K(st, u1) + ' bu alt ağacın yeni kökü.', st, {}, 1);
+      return u1;
+    }
+    if(b < -1 && key > st.nodes[nd.r].k){
+      if(r) r.f('if(balance<-1 && key > node->right->key)', 'sağ-sağ: balance ' + b + ' ve ' + key + ' > ' + K(st, nd.r) + ' (sağ çocuğun sağına eklenmiş). Tek sol rotasyon.', st, {balance:b});
+      var u2 = aRot(st, id, 'L', r);
+      if(r) r.f('return leftRotate(node);', 'leftRotate\'in döndürdüğü ' + K(st, u2) + ' bu alt ağacın yeni kökü.', st, {}, 1);
+      return u2;
+    }
+    if(b > 1 && key > st.nodes[nd.l].k){
+      if(r) r.f('if(balance>1 && key > node->left->key){', 'sol-sağ: balance ' + b + ' ve ' + key + ' > ' + K(st, nd.l) + ' (sol çocuğun sağına eklenmiş). Çift rotasyon.', st, {balance:b});
+      aRot(st, nd.l, 'L', r);
+      if(r){ st.ptrs = {kok: st.root, node: id}; st.hl = [id]; r.f('node->left = leftRotate(node->left);', 'Önce sol çocukta sol rotasyon yapıldı: artık sol-sol şeklinde.', st, {}); }
+      var u3 = aRot(st, id, 'R', r);
+      if(r) r.f('return rightRotate(node);', 'Sonra ' + nd.k + ' düğümünde sağ rotasyon. Yeni alt ağaç kökü ' + K(st, u3) + '.', st, {}, 2);
+      return u3;
+    }
+    if(b < -1 && key < st.nodes[nd.r].k){
+      if(r) r.f('if(balance <-1 && key < node->right->key){', 'sağ-sol: balance ' + b + ' ve ' + key + ' < ' + K(st, nd.r) + ' (sağ çocuğun soluna eklenmiş). Çift rotasyon.', st, {balance:b});
+      aRot(st, nd.r, 'R', r);
+      if(r){ st.ptrs = {kok: st.root, node: id}; st.hl = [id]; r.f('node->right = rightRotate(node->right);', 'Önce sağ çocukta sağ rotasyon yapıldı: artık sağ-sağ şeklinde.', st, {}); }
+      var u4 = aRot(st, id, 'L', r);
+      if(r) r.f('return leftRotate(node);', 'Sonra ' + nd.k + ' düğümünde sol rotasyon. Yeni alt ağaç kökü ' + K(st, u4) + '.', st, {}, 2);
+      return u4;
+    }
+    return id;
+  }
+  function aPre(st, id){ if(id == null) return []; var nd = st.nodes[id]; return [nd.k + '(' + nd.h + ')'].concat(aPre(st, nd.l), aPre(st, nd.r)); }
+  def({id:'a-avl-ekle', week:8, title:'AVL ağacına ekleme ve rotasyonlar', view:'tree', file:'h8-avl',
+    desc:'insert önce normal BST gibi aşağı iner. Özyinelemeden dönerken her düğümün yüksekliği güncellenir ve denge değeri hesaplanır; −1, 0, +1 dışına çıkan ilk düğümde dört durumdan biri uygulanır.',
+    inputs:[['agac', 'Ağaç (ekleme sırası)', '40 35 38 60 80 50 20 55 44 90'], ['yeni', 'Eklenecek', '58']],
+    code: C_AVL,
+    run: function(p, r){
+      var st = {nodes:{}, root:null, ptrs:{}, hl:[], vis:[], path:[], _n:0}, key = nums(p.yeni)[0];
+      if(key == null) key = 58;
+      nums(p.agac).forEach(function(k){ aIns(st, st.root, k, null, null, null); });
+      st.ptrs = {kok: st.root};
+      r.f('struct node* insert', 'root = insert(root, ' + key + ') çağrıldı. Düğümlerin altında yükseklikleri var.', st, {key:key});
+      aIns(st, st.root, key, r, null, null);
+      st.ptrs = {kok: st.root}; st.hl = []; st.path = [];
+      r.f(null, 'Bitti. Preorder (yükseklik): ' + aPre(st, st.root).join(' ') + '.', st, {});
+    }});
+
+  // red-black: düğümler {k, l, r, p, c}; external düğümler çizilmiyor (NULL = siyah external)
+  var C_RB = ['void red_black_tree_ekle(struct red_black_tree *T,int key){', '    struct red_black_node *d;', '    struct red_black_node *x,*y;', '    x=red_black_dugum_olustur();', '    x->key=key;', '    x->colour=RED;', '    if(T->root==NULL){', '        x->parent=NULL;', '        T->root = x;', '        // iki external dugum acilir (siyah)', '    }', '    else{', '        d=T->root;', '        while(d->left!=NULL && d->right!=NULL){', '            if(key < d->key) d=d->left;', '            else if( key > d->key) d= d->right;', '            else return;', '        }', '        x->left=d;', '        x->right=red_black_dugum_olustur(); //external dugum', '        x->right->colour=BLACK;', '        x->parent=d->parent;', '        if(d==d->parent->left){', '            d->parent->left=x;', '        }', '        else{', '          d->parent->right=x;', '        }', '        x->left->parent=x->right->parent=x;', '        x->colour = RED;', '    }',
+    '    while((x!=T->root) && (x->parent->colour == RED)){', '        if(x->parent==x->parent->parent->left){', '            y=x->parent->parent->right; // y is x\'s uncle', '            if(y->colour==RED){', '                // case 1 - change the colours', '                x->parent->colour = BLACK;', '                y->colour = BLACK;', '                x->parent->parent->colour = RED;', '                x= x->parent->parent; // move up the tree', '            }', '            else {', '                // y is a black node', '                if(x==x->parent->right){', '                    // case 2 - move x up and rotate', '                    x=x->parent;', '                    left_rotate(T,x);', '                }', '                // case 3 - x->parent->colour =black;', '                x->parent->colour=BLACK;', '                x->parent->parent->colour=RED;', '                right_rotate(T,x->parent->parent);', '            }', '        }',
+    '        else {', '            y=x->parent->parent->left; // y is x\'s uncle', '            if(y->colour==RED){', '                // case 1 - change the colours', '                x->parent->colour = BLACK;', '                y->colour = BLACK;', '                x->parent->parent->colour = RED;', '                x= x->parent->parent; // move up the tree', '            }', '            else {', '                // y is a black node', '                if(x==x->parent->left){', '                    // case 2 - move x up and rotate', '                    x=x->parent;', '                    right_rotate(T,x);', '                }', '                // case 3 - x->parent->colour =black;', '                x->parent->colour=BLACK;', '                x->parent->parent->colour=RED;', '                left_rotate(T,x->parent->parent);', '            }', '        }', '    }', '    T->root->colour=BLACK;', '}'].join('\n');
+  function rC(st, id){ return id == null ? 'b' : st.nodes[id].c; }
+  function rName(c){ return c === 'r' ? 'kırmızı' : 'siyah'; }
+  function rRot(st, x, dir){   // dir 'L': left_rotate(x), 'R': right_rotate(x)
+    var N = st.nodes, nx = N[x], y = dir === 'L' ? nx.r : nx.l, ny = N[y];
+    if(dir === 'L'){ nx.r = ny.l; if(ny.l != null) N[ny.l].p = x; } else { nx.l = ny.r; if(ny.r != null) N[ny.r].p = x; }
+    ny.p = nx.p;
+    if(nx.p == null) st.root = y; else if(N[nx.p].l === x) N[nx.p].l = y; else N[nx.p].r = y;
+    if(dir === 'L') ny.l = x; else ny.r = x;
+    nx.p = y;
+  }
+  function rIns(st, key, r){
+    var N = st.nodes, x = 'b' + st._n++, d, par, side, y;
+    N[x] = {k:key, l:null, r:null, p:null, c:'r'};
+    var show = function(sub, note, v, nth){ if(r){ st.ptrs = {kok: st.root}; if(x != null) st.ptrs.x = x; if(y != null && N[y]) st.ptrs.y = y; st.hl = x != null ? [x] : []; r.f(sub, note, st, v || {}, nth); } };
+    show('x=red_black_dugum_olustur();', 'Yeni düğüm açıldı: anahtar ' + key + ', rengi her zaman KIRMIZI. Henüz ağaca bağlı değil.', {key:key});
+    if(st.root == null){
+      st.root = x; show('T->root = x;', 'Ağaç boş: x kök oldu; sol ve sağına iki siyah external düğüm açılıyor.');
+    } else {
+      d = st.root;
+      if(r){ st.ptrs = {kok: st.root, x: x, d: d}; st.hl = [d]; r.f('d=T->root;', 'd kökten başlıyor; external düğüme (left == NULL) gelene kadar inilecek.', st, {d:N[d].k}); }
+      while(d != null){
+        par = d;
+        if(key < N[d].k){ side = 'l'; d = N[d].l; if(r){ st.ptrs = {kok: st.root, x: x}; if(d != null) st.ptrs.d = d; st.hl = [d != null ? d : par]; r.f('if(key < d->key) d=d->left;', key + ' < ' + N[par].k + ': sola. ' + (d != null ? 'd = ' + N[d].k + '.' : 'd artık ' + N[par].k + ' düğümünün sol external\'ı.'), st, {}); } }
+        else if(key > N[d].k){ side = 'r'; d = N[d].r; if(r){ st.ptrs = {kok: st.root, x: x}; if(d != null) st.ptrs.d = d; st.hl = [d != null ? d : par]; r.f('else if( key > d->key) d= d->right;', key + ' > ' + N[par].k + ': sağa. ' + (d != null ? 'd = ' + N[d].k + '.' : 'd artık ' + N[par].k + ' düğümünün sağ external\'ı.'), st, {}); } }
+        else { delete N[x]; if(r){ st.ptrs = {kok: st.root}; st.hl = [d]; r.f('else return;', key + ' zaten ağaçta: eklenmedi.', st, {}); } return false; }
+      }
+      show('x->left=d;', 'Bulunan external düğüm x\'in solu, yeni açılan siyah external x\'in sağı oluyor.');
+      N[par][side] = x; N[x].p = par;
+      show(side === 'l' ? 'd->parent->left=x;' : 'd->parent->right=x;', 'x, ' + N[par].k + ' düğümünün ' + (side === 'l' ? 'soluna' : 'sağına') + ' (external\'ın yerine) bağlandı. x kırmızı.');
+    }
+    while(x !== st.root && rC(st, N[x].p) === 'r'){
+      var pp = N[x].p, g = N[pp].p, left = N[g].l === pp;
+      y = left ? N[g].r : N[g].l;
+      show('while((x!=T->root) && (x->parent->colour == RED)){', 'x = ' + N[x].k + ', ebeveyni ' + N[pp].k + ' kırmızı: iki kırmızı alt alta. Düzeltme gerekiyor.');
+      show(left ? 'y=x->parent->parent->right;' : 'y=x->parent->parent->left;', 'Ebeveyn dedenin (' + N[g].k + ') ' + (left ? 'solunda' : 'sağında') + '. Amca y = ' + (y != null ? N[y].k + ' (' + rName(rC(st, y)) + ')' : 'external (siyah)') + '.');
+      if(rC(st, y) === 'r'){
+        N[pp].c = 'b'; N[y].c = 'b'; N[g].c = 'r';
+        show('x->parent->parent->colour = RED;', 'case 1 (amca kırmızı): ebeveyn ' + N[pp].k + ' ve amca ' + N[y].k + ' siyah, dede ' + N[g].k + ' kırmızı oldu. Rotasyon yok.', {}, left ? 1 : 2);
+        x = g; y = null;
+        show('x= x->parent->parent;', 'x dedeye çıktı (' + N[x].k + '); kontrol yukarıda devam ediyor.', {}, left ? 1 : 2);
+      } else {
+        if(left ? N[pp].r === x : N[pp].l === x){
+          x = pp;
+          show(left ? 'if(x==x->parent->right){' : 'if(x==x->parent->left){', 'case 2 (amca siyah, zikzak): x ebeveyne çıktı (' + N[x].k + ').');
+          rRot(st, x, left ? 'L' : 'R');
+          show(left ? 'left_rotate(T,x);' : 'right_rotate(T,x);', N[x].k + ' düğümünde ' + (left ? 'sol' : 'sağ') + ' rotasyon: artık düz çizgi, case 3\'e geçiliyor.');
+        }
+        pp = N[x].p; g = N[pp].p;
+        N[pp].c = 'b'; N[g].c = 'r';
+        show('x->parent->parent->colour=RED;', 'case 3 (amca siyah, düz çizgi): ebeveyn ' + N[pp].k + ' siyah, dede ' + N[g].k + ' kırmızı.', {}, left ? 1 : 2);
+        rRot(st, g, left ? 'R' : 'L');
+        show(left ? 'right_rotate(T,x->parent->parent);' : 'left_rotate(T,x->parent->parent);', 'Eski dede ' + N[g].k + ' düğümünde ' + (left ? 'sağ' : 'sol') + ' rotasyon: ' + N[pp].k + ' yukarı çıktı. Ebeveyn siyah olduğu için döngü biter.');
+      }
+    }
+    y = null;
+    var wasRed = N[st.root].c === 'r'; N[st.root].c = 'b';
+    show('T->root->colour=BLACK;', 'Döngü bitti (x kök ya da ebeveyni siyah). Kök siyah yapılıyor' + (wasRed ? ': kök kırmızıydı, siyah oldu.' : ' (zaten siyahtı).'));
+    return true;
+  }
+  function rPre(st, id){ if(id == null) return []; var nd = st.nodes[id]; return [nd.k + (nd.c === 'r' ? '(R)' : '(B)')].concat(rPre(st, nd.l), rPre(st, nd.r)); }
+  def({id:'a-rb-ekle', week:9, title:'Red-black ağaca ekleme (case 1, 2, 3)', view:'tree', file:'h9-rb',
+    desc:'Yeni düğüm kırmızı eklenir. Ebeveyni de kırmızıysa amcaya bakılır: amca kırmızıysa renk değiştirip yukarı çıkılır (case 1); siyahsa zikzak düzeltilir (case 2) ve dedede döndürülür (case 3). External düğümler çizilmedi; yokları siyah sayılır.',
+    inputs:[['agac', 'Ağaç (ekleme sırası)', '22 80 70 4 58 68 79'], ['yeni', 'Eklenecek', '78']],
+    code: C_RB,
+    run: function(p, r){
+      var st = {nodes:{}, root:null, ptrs:{}, hl:[], vis:[], path:[], _n:0}, key = nums(p.yeni)[0];
+      if(key == null) key = 78;
+      nums(p.agac).forEach(function(k){ rIns(st, k, null); });
+      st.ptrs = {kok: st.root};
+      r.f('void red_black_tree_ekle', 'red_black_tree_ekle(T, ' + key + ') çağrıldı.', st, {key:key});
+      rIns(st, key, r);
+      st.ptrs = {kok: st.root}; st.hl = [];
+      r.f(null, 'Bitti. Preorder: ' + rPre(st, st.root).join(' ') + '.', st, {});
     }});
 
   // ================= OYNATICI =================

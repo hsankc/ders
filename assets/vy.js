@@ -256,7 +256,7 @@
   }
 
   // ---------- liste sayfaları
-  var WEEKN = {1:'Diziler', 2:'Matris ve dinamik bellek', 3:'Bağlı listeler', 4:'Yığın', 5:'İkili arama ağacı', 6:'Heap'};
+  var WEEKN = {1:'Diziler', 2:'Matris ve dinamik bellek', 3:'Bağlı listeler', 4:'Yığın', 5:'İkili arama ağacı', 6:'Heap', 7:'Hash tabloları', 8:'AVL ağaçları', 9:'Red-black ağaçları'};
   function byWeek(list){ var g = {}; list.forEach(function(x){ (g[x.week] = g[x.week] || []).push(x); }); return Object.keys(g).sort().map(function(w){ return [w, g[w]]; }); }
   var ki = document.getElementById('kod-index');
   if(ki) ki.innerHTML = byWeek(KOD.filter(function(f){ return !f.cl; })).map(function(g){
@@ -292,7 +292,7 @@
   }
 
   // her haftanın konusunun başına o haftanın kodları ve animasyonları
-  [1, 2, 3, 4, 5, 6].forEach(function(w){
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function(w){
     var sec = document.querySelector('[data-view="h' + w + '"] .read > section'); if(!sec) return;
     var fs = KOD.filter(function(f){ return f.week === w && !f.extra && !f.cl; }), cls = KOD.filter(function(f){ return f.week === w && f.cl; });
     var as = ANIMS.filter(function(a){ return a.week === w || fs.some(function(f){ return (f.anim || []).indexOf(a.id) >= 0; }); });

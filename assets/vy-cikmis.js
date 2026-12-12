@@ -243,13 +243,16 @@
   {id:'f2425', kind:'Final', title:'Final 2024-2025', date:'06/01/2025', dur:90, pdf:'final-butunleme-2023-2025.pdf',
    intro:'Bu finalin fotoğraflarda iki sayfası var.',
    qs:[
-    {n:'?', out:1, t:'h3', q:'Hash tablosu ve liste düğüm tanımlamaları verilmektedir. Parametre olarak verilen hash tablosuna listedeki tüm düğümleri yerleştiren fonksiyonu yazınız. Not: Hash tablosunun heap\'te daha önce oluşturulduğunu (hiçbir malloc yapılmayacak) ve tamamen boş olduğunu kabul ediniz; derste gördüğümüz hash fonksiyonu tanımlıdır.',
-     qc: HASH + '\n\nvoid liste_dugumlerini_hash_tablosuna_yerlestir(struct hash_tablosu *htable, struct cell **liste_basi){'},
+    {n:'?', t:'h7', q:'Hash tablosu ve liste düğüm tanımlamaları verilmektedir. Parametre olarak verilen hash tablosuna listedeki tüm düğümleri yerleştiren fonksiyonu yazınız. Not: Hash tablosunun heap\'te daha önce oluşturulduğunu (hiçbir malloc yapılmayacak) ve tamamen boş olduğunu kabul ediniz; derste gördüğümüz hash fonksiyonu tanımlıdır.',
+     qc: HASH + '\n\nvoid liste_dugumlerini_hash_tablosuna_yerlestir(struct hash_tablosu *htable, struct cell **liste_basi){',
+     st:["Listenin başındaki düğümü kopar: d = *liste_basi, *liste_basi = d->next.", "Gözü hash ile bul (tablonun kendi multiplier ve tablo_uzunlugu değerleriyle).", "malloc yok: aynı düğüm o gözün listesinin başına bağlanır (d->next = header, header = d) ve count artar.", "Liste boşalana kadar tekrarla; döngü bitince *liste_basi zaten NULL."],
+     ac:"void liste_dugumlerini_hash_tablosuna_yerlestir(struct hash_tablosu *htable, struct cell **liste_basi){\n    struct cell *d;\n    int i;\n    while(*liste_basi != NULL){\n        d = *liste_basi;\n        *liste_basi = d->next;\n        i = hash(d->anahtar, htable->multiplier, htable->tablo_uzunlugu);\n        d->next = htable->tablo_basi[i].header;\n        htable->tablo_basi[i].header = d;\n        htable->tablo_basi[i].count++;\n    }\n}",
+     at:'Başa eklemek O(1). Sona eklemek de doğru olur ama her düğüm için listeyi dolaşır. Final 2020-2021\'in 2. sorusu bununla aynı.', anim:'a-hash-ekle'},
     {n:'3', t:'h5', q:'Aşağıdaki soruları cevaplayınız.', subs:[
       {l:'a', p:5, out:1, q:'Derste gördüğümüz Minimum Spanning Tree algoritmalarının isimlerini yazınız.', at:'Prim ve Kruskal.'},
       {l:'b', p:5, out:1, q:'Graflar konusunda derste anlatılan hangi algoritma priority queue (öncelik kuyruğu) veri yapısını kullanıyor, ismini yazınız.', at:'Dijkstra (en kısa yol). Prim de öncelik kuyruğuyla yazılır.'},
       {l:'c', p:5, out:1, q:'Graflarda kuyruk kullanılan search (arama) algoritmasının ismini yazınız.', at:'Breadth-first search (BFS, genişlik öncelikli arama). DFS yığın kullanır.'},
-      {l:'d', p:10, out:1, q:'Başlangıçta boş olan bir AVL ağacına anahtar değerleri sırasıyla 50, 80, 70, 90 ve 95 olan düğümler ekleniyor. Eklemeler sonucu oluşan AVL ağacının şeklini çiziniz.',
+      {l:'d', p:10, t:'h8', q:'Başlangıçta boş olan bir AVL ağacına anahtar değerleri sırasıyla 50, 80, 70, 90 ve 95 olan düğümler ekleniyor. Eklemeler sonucu oluşan AVL ağacının şeklini çiziniz.',
        st:['50, 80, 70: 50\'de sağ-sol dengesizlik → çift döndürme, kök 70 olur (50, 80).', '90: 80\'in sağına.', '95: 90\'ın sağına; 80 dengesiz (sağ-sağ) → 80\'de sola döndür, 90 yukarı çıkar.'],
        at:'Kök 70; solda 50; sağda 90, onun çocukları 80 ve 95.', draw:[{bst:[70,50,90,80,95]}]}]}
    ]},
@@ -298,11 +301,14 @@
        '    }',
        '}'),
      at:'PDF\'in sonundaki öğrenci cevabında yön ters: düğümün anahtarı aranandan büyükse sola gidilmeli, o sağa gidiyor.'},
-    {n:'2', p:25, out:1, q:'Hash tablosu ile ilgili veri tanımlaması verilmektedir. Buna göre parametre olarak anahtarı verilen düğümün bulunduğu listedeki anahtarı en küçük olan düğümü silen ve tanımlaması aşağıda verilen fonksiyonu yazınız.', qc: HASH + '\n\nvoid liste_sil(struct hash_tablosu *htable, char *anahtar){'},
+    {n:'2', p:25, t:'h7', q:'Hash tablosu ile ilgili veri tanımlaması verilmektedir. Buna göre parametre olarak anahtarı verilen düğümün bulunduğu listedeki anahtarı en küçük olan düğümü silen ve tanımlaması aşağıda verilen fonksiyonu yazınız.', qc: HASH + '\n\nvoid liste_sil(struct hash_tablosu *htable, char *anahtar){',
+     st:["Anahtarın gözünü hash ile bul.", "Anahtarın o listede gerçekten olduğunu kontrol et; yoksa hiçbir şey silme.", "Listeyi baştan dolaşıp strcmp ile en küçük anahtarı ve ondan önceki düğümü (enk_once) tut.", "En küçük baştaysa header, değilse enk_once->next atlanır. Önce anahtar stringi, sonra düğüm free edilir; count azalır."],
+     ac:"void liste_sil(struct hash_tablosu *htable, char *anahtar){\n    int h = hash(anahtar, htable->multiplier, htable->tablo_uzunlugu);\n    struct cell *d, *onceki, *enk, *enk_once = NULL;\n    for(d = htable->tablo_basi[h].header; d != NULL; d = d->next)\n        if(strcmp(d->anahtar, anahtar) == 0) break;\n    if(d == NULL) return;\n    enk = htable->tablo_basi[h].header;\n    for(onceki = enk, d = enk->next; d != NULL; onceki = d, d = d->next)\n        if(strcmp(d->anahtar, enk->anahtar) < 0){ enk = d; enk_once = onceki; }\n    if(enk_once == NULL) htable->tablo_basi[h].header = enk->next;\n    else enk_once->next = enk->next;\n    free(enk->anahtar);\n    free(enk);\n    htable->tablo_basi[h].count--;\n}",
+     at:'"En küçük" string karşılaştırmasıdır: strcmp(a, b) < 0 ise a sözlükte önce gelir. Silinen düğüm verilen anahtarın kendisi de olabilir.'},
     {n:'3', p:25, out:1, q:'Yönlü bir graf ve kenar ağırlıkları verilmektedir. a) Bu grafa ait bitişiklik matrisini yazınız (5). b) Floyd-Warshall kod parçacığı (if(k==2) break; satırıyla) çalıştırıldıktan sonra d matrisini yazınız (10). c) if(k==2) break; satırını silersek hesaplanan d matrisini yazınız (10).'},
     {n:'4', t:'h6', q:'Aşağıdaki soruları cevaplayınız.', subs:[
-      {l:'a', p:5, out:1, q:'n düğüm sayısı olmak üzere AVL ağacına düğüm ekleme algoritmasının karmaşıklığını O notasyonunda ifade ediniz.', at:'O(log n).'},
-      {l:'b', p:5, out:1, q:'n düğüm sayısı olmak üzere AVL ağacının yüksekliğini O notasyonunda ifade ediniz.', at:'O(log n).'},
+      {l:'a', p:5, t:'h8', q:'n düğüm sayısı olmak üzere AVL ağacına düğüm ekleme algoritmasının karmaşıklığını O notasyonunda ifade ediniz.', at:'O(log n).'},
+      {l:'b', p:5, t:'h8', q:'n düğüm sayısı olmak üzere AVL ağacının yüksekliğini O notasyonunda ifade ediniz.', at:'O(log n).'},
       {l:'c', p:5, q:'MinHeap veri yapısında eleman ekleme işleminin karmaşıklığını O notasyonunda ifade ediniz.', at:'O(log n): eleman sona konur ve buble_up ile en fazla ağacın yüksekliği kadar yukarı çıkar.', anim:'a-heap-ekle'},
       {l:'d', p:5, out:1, q:'"Minimum Spanning Tree (en küçük kapsama ağacı) yönsüz graflar için hesaplanır" ifadesinin doğru olup olmadığını Evet veya Hayır şeklinde cevaplayınız.', at:'Evet.'},
       {l:'e', p:5, out:1, q:'Minimum spanning tree ve shortest path algoritmalarına birer örnek veriniz (sadece isimlerini yazınız).', at:'MST: Prim, Kruskal. En kısa yol: Dijkstra, Floyd-Warshall, Bellman-Ford.'}]}
@@ -347,9 +353,21 @@
        '               + tek_cocuklu_dugum_sayisi(kok->sag_link);',
        '}'),
      at:'PDF\'teki öğrenci cevabı tek çocuklu düğümü bulunca 1 döndürüp duruyor; altındaki tek çocuklu düğümleri saymadığı için yanlış.'},
-    {n:'2', p:30, out:1, q:'Hash veri yapısı tanımlamaları verilmektedir. Düğüm tanımlaması struct cell olan bağlı bir listedeki düğümleri başlangıçta boş olan hash tablosuna yerleştiren fonksiyonu yazınız (malloc yapılmayacak; fonksiyondan dönüldüğünde liste boş olmalı).', qc:'void listeyi_hash_tablosuna_donusturme(struct hash_tablosu *htable, struct cell **liste_basi){'},
-    {n:'3', p:30, out:1, t:'h6', q:'Heap veri yapısının dizi yerine parent, sol ve sağ işaretçileri olan ağaç düğümleriyle gerçekleştirildiğini kabul edelim (heap yapısında kok ve en_son_eklenen işaretçileri var). Buna göre heap\'e ekleme yapan void heap_insert(struct heap *heap, int key) fonksiyonunu yazınız.'},
-    {n:'4', p:20, out:1, q:'a) Preorder çıktısı "50 (4) 20 (3) 10 (1) 35 (2) 30 (1) 40 (1) 70 (3) 60 (1) 80 (2) 90 (1)" (parantez içi yükseklik) olan AVL ağacını çiziniz. b) Bu ağaca anahtarı 25 olan düğüm eklendiğinde oluşan şekli çiziniz.'}
+    {n:'2', p:30, t:'h7', q:'Hash veri yapısı tanımlamaları verilmektedir. Düğüm tanımlaması struct cell olan bağlı bir listedeki düğümleri başlangıçta boş olan hash tablosuna yerleştiren fonksiyonu yazınız (malloc yapılmayacak; fonksiyondan dönüldüğünde liste boş olmalı).', qc: HASH + '\n\nvoid listeyi_hash_tablosuna_donusturme(struct hash_tablosu *htable, struct cell **liste_basi){',
+     st:["Listenin başındaki düğümü kopar: d = *liste_basi, *liste_basi = d->next.", "Gözü hash ile bul (tablonun kendi multiplier ve tablo_uzunlugu değerleriyle).", "malloc yok: aynı düğüm o gözün listesinin başına bağlanır (d->next = header, header = d) ve count artar.", "Liste boşalana kadar tekrarla; döngü bitince *liste_basi zaten NULL."],
+     ac:"void listeyi_hash_tablosuna_donusturme(struct hash_tablosu *htable, struct cell **liste_basi){\n    struct cell *d;\n    int i;\n    while(*liste_basi != NULL){\n        d = *liste_basi;\n        *liste_basi = d->next;\n        i = hash(d->anahtar, htable->multiplier, htable->tablo_uzunlugu);\n        d->next = htable->tablo_basi[i].header;\n        htable->tablo_basi[i].header = d;\n        htable->tablo_basi[i].count++;\n    }\n}",
+     at:'Fonksiyondan çıkınca liste boş, bütün düğümler tabloda. Final 2024-2025\'te aynı soru başka isimle soruldu.', anim:'a-hash-ekle'},
+    {n:'3', p:30, t:'h6', q:'Heap veri yapısının dizi yerine parent, sol ve sağ işaretçileri olan ağaç düğümleriyle gerçekleştirildiğini kabul edelim (heap yapısında kok ve en_son_eklenen işaretçileri var). Buna göre heap\'e ekleme yapan void heap_insert(struct heap *heap, int key) fonksiyonunu yazınız.',
+     st:["Yeni düğümü aç. Heap boşsa kök de en_son_eklenen de o olur.", "Yeni düğümün yeri (tam ağaçta sıradaki boşluk): en_son_eklenen'den başla, bir sağ çocuk olduğu sürece yukarı çık.", "Durduğun düğüm bir sol çocuksa ve ebeveyninin sağı boşsa yeni düğüm oraya, sağ çocuk olarak girer.", "Değilse: köke kadar çıkıldıysa yeni seviye açılıyor, kökten; yoksa sağ kardeşten başlayıp en sola in ve sol çocuk olarak ekle.", "Son olarak dizideki buble_up gibi: ebeveynin anahtarı küçük olduğu sürece anahtarları takas edip yukarı çık (max heap)."],
+     ac:"struct dugum{\n    int anahtar;\n    struct dugum *parent, *sol_link, *sag_link;\n};\nstruct heap{\n    struct dugum *kok;\n    struct dugum *en_son_eklenen;\n};\n\nvoid heap_insert(struct heap *heap, int key){\n    struct dugum *yeni, *p, *q;\n    int t;\n    yeni = (struct dugum*)malloc(sizeof(struct dugum));\n    yeni->anahtar = key;\n    yeni->sol_link = yeni->sag_link = NULL;\n    if(heap->kok == NULL){\n        yeni->parent = NULL;\n        heap->kok = heap->en_son_eklenen = yeni;\n        return;\n    }\n    // yeni dugumun yerini bul: sag cocuk oldugu surece yukari cik\n    p = heap->en_son_eklenen;\n    while(p != heap->kok && p == p->parent->sag_link) p = p->parent;\n    if(p != heap->kok && p->parent->sag_link == NULL){\n        q = p->parent;\n        q->sag_link = yeni;\n    }\n    else {\n        q = (p == heap->kok) ? heap->kok : p->parent->sag_link;\n        while(q->sol_link != NULL) q = q->sol_link;\n        q->sol_link = yeni;\n    }\n    yeni->parent = q;\n    heap->en_son_eklenen = yeni;\n    // buble_up: ebeveyn kucuk oldugu surece anahtarlari takas et (max heap)\n    for(p = yeni; p->parent != NULL && p->parent->anahtar < p->anahtar; p = p->parent){\n        t = p->anahtar;\n        p->anahtar = p->parent->anahtar;\n        p->parent->anahtar = t;\n    }\n}",
+     at:'Dizi heap\'iyle (i, 2i+1, 2i+2) 2000 rastgele denemede aynı sonucu verdi. Örnek: 812 900 12 121 989 990 eklenince seviye sırası 990 900 989 121 812 12.', anim:'a-heap-ekle'},
+    {n:'4', p:20, t:'h8', q:'AVL ağacı soruları.', subs:[
+      {l:'a', t:'h8', q:'Preorder çıktısı "50 (4) 20 (3) 10 (1) 35 (2) 30 (1) 40 (1) 70 (3) 60 (1) 80 (2) 90 (1)" (parantez içi yükseklik) olan AVL ağacını çiziniz.',
+       st:["Preorder'da ilk sayı kök: 50. Sonrakiler BST kuralıyla yerleşir: 50'den küçükler (20 10 35 30 40) solda, büyükler (70 60 80 90) sağda.", "Sol alt ağaç: 20 kök, 10 solunda, 35 sağında; 30 ve 40 de 35'in çocukları.", "Sağ alt ağaç: 70 kök, 60 solunda, 80 sağında, 90 da 80'in sağında.", "Parantezdeki yükseklikler çizimi doğrular: 20 → 3, 35 → 2, 80 → 2."],
+       at:'Kök 50 (h=4). Solda 20 (10, 35(30, 40)); sağda 70 (60, 80(—, 90)). Her düğümde denge −1, 0 ya da +1.', draw:[{bst:[50,20,70,10,35,60,80,30,40,90], h:1}]},
+      {l:'b', t:'h8', q:'Bu ağaca anahtarı 25 olan düğüm eklendiğinde oluşan şekli çiziniz.',
+       st:["25: 50'nin soluna, 20'nin sağına, 35'in soluna, 30'un soluna eklenir.", "Geri dönerken yükseklikler: 30 → 2, 35 → 3 (denge +1, sorun yok), 20 → sol 1, sağ 3: denge −2.", "25 > 20 ve 25 < 35 (sağ çocuğun soluna eklendi): sağ-sol durumu. Önce 35'te sağ rotasyon (30 yukarı çıkar), sonra 20'de sol rotasyon.", "30 alt ağacın kökü olur: solu 20 (10, 25), sağı 35 (—, 40). 50'nin dengesi 0, başka rotasyon yok."],
+       at:'Preorder (yükseklik): 50(4) 30(3) 20(2) 10(1) 25(1) 35(2) 40(1) 70(3) 60(1) 80(2) 90(1). Animasyonda ağaç kutusuna 50 20 70 10 35 60 80 30 40 90, eklenecek kutusuna 25 yazarak adım adım izleyebilirsin.', draw:[{bst:[50,30,70,20,35,60,80,10,25,40,90], h:1}], anim:'a-avl-ekle'}]}
    ]},
 
   {id:'f2015', kind:'Final', title:'Final 2015 (sadece cevaplar)', date:'2015', dur:0, pdf:'final-2015-cevaplar.pdf',
@@ -371,13 +389,19 @@
        '    free(enk);',
        '}'),
      anim:'a-sil'},
-    {n:'4', out:1, q:'İki hash tablosunun içeriklerini birbiriyle karşılaştıran (aynıysa 1, değilse 0 döndüren) fonksiyonu yazınız.'}
+    {n:'4', t:'h7', q:'İki hash tablosunun içeriklerini birbiriyle karşılaştıran (aynıysa 1, değilse 0 döndüren) fonksiyonu yazınız.', note:'Kâğıtta yapı verilmemiş; dersteki hash yapısı varsayıldı.', qc: HASH + '\n\nint aynimi(struct hash_tablosu *t1, struct hash_tablosu *t2){',
+     st:["Önce toplam eleman sayılarını (count'ların toplamı) karşılaştır; farklıysa 0.", "t1'deki her anahtarı t2'de ara: t2'nin kendi multiplier ve uzunluğuyla gözü bul, o listede strcmp ile dolaş.", "Bulunamayan bir anahtar varsa 0; hepsi bulunduysa 1."],
+     ac:"int aynimi(struct hash_tablosu *t1, struct hash_tablosu *t2){\n    int i, h, n1 = 0, n2 = 0;\n    struct cell *x, *y;\n    if(t1 == NULL || t2 == NULL) return t1 == t2;\n    for(i = 0; i < t1->tablo_uzunlugu; i++) n1 += t1->tablo_basi[i].count;\n    for(i = 0; i < t2->tablo_uzunlugu; i++) n2 += t2->tablo_basi[i].count;\n    if(n1 != n2) return 0;\n    for(i = 0; i < t1->tablo_uzunlugu; i++)\n        for(x = t1->tablo_basi[i].header; x != NULL; x = x->next){\n            h = hash(x->anahtar, t2->multiplier, t2->tablo_uzunlugu);\n            for(y = t2->tablo_basi[h].header; y != NULL; y = y->next)\n                if(strcmp(x->anahtar, y->anahtar) == 0) break;\n            if(y == NULL) return 0;\n        }\n    return 1;\n}",
+     at:'İki tablonun uzunluğu ya da multiplier\'ı farklı olabilir; bu yüzden göz göz değil, her anahtar t2\'nin kendi hash\'iyle aranıyor. Anahtarlar tekrar etmediği için sayıların eşit olması ve her anahtarın bulunması yeterli.'},
    ]},
 
   {id:'b2016', kind:'Bütünleme', title:'Bütünleme 2016', date:'2016', dur:0, pdf:'butunleme-2016.pdf',
    intro:'Sınava girenlerin hatırladıklarından yazılmış; struct alanları kâğıtta yok, dersteki adlarla çözüldü.',
    qs:[
-    {n:'1', out:1, q:'Bir hash tablosunda soyadı bilgileri tutuluyor. Silmek istediğimiz soyadını gönderip hash tablosunda bulup silen fonksiyonu yazınız.', qc:'Sil(struct hash *hash_table, char *silineceksoyad){'},
+    {n:'1', t:'h7', q:'Bir hash tablosunda soyadı bilgileri tutuluyor. Silmek istediğimiz soyadını gönderip hash tablosunda bulup silen fonksiyonu yazınız.', note:'Kâğıttaki struct hash yerine dersteki struct hash_tablosu kullanıldı.', qc: HASH + '\n\nvoid Sil(struct hash_tablosu *hash_table, char *silineceksoyad){',
+     st:["Soyadının gözünü hash ile bul.", "O gözün listesinde onceki ve simdiki işaretçileriyle soyadını ara (strcmp).", "Bulunamadıysa çık. Baştaysa header, değilse onceki->next silinen düğümü atlar.", "Önce anahtar stringini, sonra düğümü free et; count azalır."],
+     ac:"void Sil(struct hash_tablosu *hash_table, char *silineceksoyad){\n    int h = hash(silineceksoyad, hash_table->multiplier, hash_table->tablo_uzunlugu);\n    struct cell *simdiki = hash_table->tablo_basi[h].header, *onceki = NULL;\n    while(simdiki != NULL && strcmp(simdiki->anahtar, silineceksoyad) != 0){\n        onceki = simdiki;\n        simdiki = simdiki->next;\n    }\n    if(simdiki == NULL) return;\n    if(onceki == NULL) hash_table->tablo_basi[h].header = simdiki->next;\n    else onceki->next = simdiki->next;\n    free(simdiki->anahtar);\n    free(simdiki);\n    hash_table->tablo_basi[h].count--;\n}",
+     at:'Dersteki delete_dugum_liste aynı işi özyinelemeli yapar. Silmeden önce bağlantıyı düzeltmek gerekir; önce free edip sonra next\'e bakmak hatadır.'},
     {n:'2', t:'h5', q:'Bir ağacın ikili (arama) ağaç olup olmadığını bulan fonksiyonu yazınız. İkili ağaç ise 1, değil ise 0 değerini döndürecek.', qc: L('// kâğıtta düğüm yapısı yok; dersteki yapı varsayıldı', AGAC, '', 'int ikili_agacmi(struct dugum *kok){'),
      note:'Her düğümünün en fazla iki çocuğu olan bir yapıda soru ancak "ikili arama ağacı mı" diye anlamlı; öyle çözüldü.',
      tip:'Sadece çocuğuyla karşılaştırmak yetmez: her düğüm, atalarından gelen alt ve üst sınırın arasında olmalı.',
@@ -413,7 +437,7 @@
      at:'Her ikili ağaçta çalışır, O(n). 2024 vizesinde aynı soru anahtarlarla soruldu.'},
     {n:'5', q:'Aşağıdaki soruları cevaplayınız.', subs:[
       {l:'a', t:'h5', q:'İkili ağaç nedir, hangi özellikleri taşıması gerekir? Örnek vererek açıklayınız.', at:'Her düğümün en fazla iki çocuğu (sol ve sağ) olan ağaçtır. İkili arama ağacında ayrıca her düğümün solundakiler ondan küçük, sağındakiler büyüktür. Örnek: 50 kökünde solda 25, sağda 100.'},
-      {l:'b', out:1, q:'AVL ağacı nedir, hangi özellikleri taşıması gerekir? Örnek vererek açıklayınız.', at:'Her düğümde sol ve sağ alt ağaç yükseklik farkı en fazla 1 olan ikili arama ağacıdır; ekleme ve silmede bu koşul döndürmelerle korunur.'},
+      {l:'b', t:'h8', q:'AVL ağacı nedir, hangi özellikleri taşıması gerekir? Örnek vererek açıklayınız.', at:'Her düğümde sol ve sağ alt ağaç yükseklik farkı en fazla 1 olan ikili arama ağacıdır; ekleme ve silmede bu koşul döndürmelerle korunur.'},
       {l:'c', t:'h6', q:'Heap ağacı nedir, hangi özellikleri taşıması gerekir? Örnek vererek açıklayınız.', at:'Tam (complete) bir ikili ağaçtır, yani son seviye hariç bütün seviyeler dolu ve son seviye soldan doludur. Max heap\'te her ebeveyn çocuklarından büyük ya da eşittir; bu yüzden en büyük eleman köktedir. Dizide tutulur: i\'nin çocukları 2i+1 ve 2i+2.', draw:[{heap:[98,78,92,52,56,44,84]}]}]}
    ]},
 
@@ -466,16 +490,22 @@
      tip:'Anahtarlara değil sadece yapıya bak. İkisi de boşsa aynı, biri boşsa farklı.',
      ac: L('int sekilce_ayni_mi(struct dugum *kok1, struct dugum *kok2){', '    if(kok1 == NULL && kok2 == NULL) return 1;   // ikisi de boş', '    if(kok1 == NULL || kok2 == NULL) return 0;   // biri boş, diğeri değil', '    return sekilce_ayni_mi(kok1->sol, kok2->sol) &&', '           sekilce_ayni_mi(kok1->sag, kok2->sag);', '}'),
      at:'2020 vizesinde aynı kod foo adıyla verilip "ne yapar?" diye sorulmuştu.'},
-    {n:'2', out:1, q:'Hash tablosu ve liste düğüm tanımlamaları verilmektedir. Parametre olarak verilen hash tablosundaki düğümlerden tek bir liste oluşturan ve hash tablosunu yok eden fonksiyonu yazınız (malloc yapılmayacak).', qc:'void hash_tablosundan_liste_olustur(struct hash_tablosu **htable, struct cell **lbasi){'},
-    {n:'3', out:1, q:'Hash tablosu ile ilgili tanımlar verilmektedir. Parametre olarak verilen düğümün bulunduğu listedeki düğümlerin hepsini silen fonksiyonu yazınız.', qc:'void liste_sil(struct hash_tablosu *htable, struct cell *dugum){'},
+    {n:'2', t:'h7', q:'Hash tablosu ve liste düğüm tanımlamaları verilmektedir. Parametre olarak verilen hash tablosundaki düğümlerden tek bir liste oluşturan ve hash tablosunu yok eden fonksiyonu yazınız (malloc yapılmayacak).', qc: HASH + '\n\nvoid hash_tablosundan_liste_olustur(struct hash_tablosu **htable, struct cell **lbasi){',
+     st:["Gözleri sırayla dolaş; boş olmayan her gözün listesini bir öncekinin sonuna bağla (ilk listeyse *lbasi o olur).", "son işaretçisi her seferinde eklenen listenin son düğümüne kadar ilerler.", "Düğümlere dokunulmaz (malloc ya da free yok), sadece next'ler bağlanır.", "Sonra tablo_basi dizisi ve tablo yapısı free edilir, *htable = NULL."],
+     ac:"void hash_tablosundan_liste_olustur(struct hash_tablosu **htable, struct cell **lbasi){\n    struct cell *son = NULL, *h;\n    int i;\n    *lbasi = NULL;\n    if(*htable == NULL) return;\n    for(i = 0; i < (*htable)->tablo_uzunlugu; i++){\n        h = (*htable)->tablo_basi[i].header;\n        if(h == NULL) continue;\n        if(*lbasi == NULL) *lbasi = h;\n        else son->next = h;\n        son = h;\n        while(son->next != NULL) son = son->next;\n    }\n    free((*htable)->tablo_basi);\n    free(*htable);\n    *htable = NULL;\n}",
+     at:'Parametre struct hash_tablosu ** olduğu için çağıranın işaretçisi de NULL yapılabiliyor; "tabloyu yok et" bunu istiyor.'},
+    {n:'3', t:'h7', q:'Hash tablosu ile ilgili tanımlar verilmektedir. Parametre olarak verilen düğümün bulunduğu listedeki düğümlerin hepsini silen fonksiyonu yazınız.', qc: HASH + '\n\nvoid liste_sil(struct hash_tablosu *htable, struct cell *dugum){',
+     st:["Düğümün anahtarından gözü bul (hash).", "Düğümün gerçekten o gözün listesinde olduğunu kontrol et.", "Listenin başından itibaren her düğümü sil: sil = d, d = d->next, sonra anahtarı ve düğümü free et.", "header = NULL, count = 0."],
+     ac:"void liste_sil(struct hash_tablosu *htable, struct cell *dugum){\n    int h;\n    struct cell *d, *sil;\n    if(dugum == NULL) return;\n    h = hash(dugum->anahtar, htable->multiplier, htable->tablo_uzunlugu);\n    for(d = htable->tablo_basi[h].header; d != NULL && d != dugum; d = d->next);\n    if(d == NULL) return;\n    d = htable->tablo_basi[h].header;\n    while(d != NULL){ sil = d; d = d->next; free(sil->anahtar); free(sil); }\n    htable->tablo_basi[h].header = NULL;\n    htable->tablo_basi[h].count = 0;\n}",
+     at:'"Düğümün bulunduğu listedeki hepsi" o gözün bütün listesidir, sadece dugum\'dan sonrası değil. free\'den önce next alınmalı.'},
     {n:'4', out:1, q:'Derste gördüğümüz Kruskal minimum spanning tree tanımlamaları verilmektedir. İki düğümün aynı spanning tree\'de olup olmadığını hesaplayan, aynıysa 1, değilse 0 döndüren fonksiyonu yazınız.', qc:'int dugumler_ayni_spanning_tree_demi(struct GraphKruskal g, int dugum1, int dugum2){'},
     {n:'5', t:'h5', q:'Kısa sorular (farklı final sayfalarından).', subs:[
-      {l:'a', out:1, q:'minHeap dengeli ikili arama ağacı mıdır? Doğru/yanlış şeklinde veriniz.', at:'Yanlış. Heap dengeli bir ikili ağaçtır ama arama ağacı değildir.'},
+      {l:'a', t:'h6', q:'minHeap dengeli ikili arama ağacı mıdır? Doğru/yanlış şeklinde veriniz.', at:'Yanlış. Heap dengeli bir ikili ağaçtır ama arama ağacı değildir.'},
       {l:'b', out:1, q:'Derste gördüğümüz floyd_warshall algoritmasının çalışma zamanı karmaşıklığı nedir? (n düğüm sayısı)', at:'O(n³).'},
-      {l:'c', out:1, q:'Başlangıçta boş bir AVL ağacına 80, 40, 10, 60, 70 sırasıyla ekleniyor. Oluşan AVL ağacını çiziniz.', st:['80, 40, 10: sol-sol dengesizlik, 80\'de sağa döndür → 40 kök (10, 80).', '60: 80\'in soluna. 70: 60\'ın sağına → 80\'de sol-sağ dengesizlik, çift döndürme → 70 (60, 80).'], at:'Kök 40; solda 10; sağda 70, onun çocukları 60 ve 80.', draw:[{bst:[40,10,70,60,80]}]},
-      {l:'d', out:1, q:'Başlangıçta boş bir AVL ağacına 80, 40, 50, 60, 70 sırasıyla ekleniyor. Oluşan AVL ağacını çiziniz.', st:['80, 40, 50: sol-sağ dengesizlik → 50 kök (40, 80).', '60: 80\'in soluna. 70: 60\'ın sağına → 80\'de sol-sağ dengesizlik → 70 (60, 80).'], at:'Kök 50; solda 40; sağda 70, onun çocukları 60 ve 80.', draw:[{bst:[50,40,70,60,80]}]},
+      {l:'c', t:'h8', q:'Başlangıçta boş bir AVL ağacına 80, 40, 10, 60, 70 sırasıyla ekleniyor. Oluşan AVL ağacını çiziniz.', st:['80, 40, 10: sol-sol dengesizlik, 80\'de sağa döndür → 40 kök (10, 80).', '60: 80\'in soluna. 70: 60\'ın sağına → 80\'de sol-sağ dengesizlik, çift döndürme → 70 (60, 80).'], at:'Kök 40; solda 10; sağda 70, onun çocukları 60 ve 80.', draw:[{bst:[40,10,70,60,80]}]},
+      {l:'d', t:'h8', q:'Başlangıçta boş bir AVL ağacına 80, 40, 50, 60, 70 sırasıyla ekleniyor. Oluşan AVL ağacını çiziniz.', st:['80, 40, 50: sol-sağ dengesizlik → 50 kök (40, 80).', '60: 80\'in soluna. 70: 60\'ın sağına → 80\'de sol-sağ dengesizlik → 70 (60, 80).'], at:'Kök 50; solda 40; sağda 70, onun çocukları 60 ve 80.', draw:[{bst:[50,40,70,60,80]}]},
       {l:'e', out:1, q:'Depth-first search (DFS) algoritmasında kuyruk mu, yoksa yığın mı kullanılır? Breadth-first search (BFS) için?', at:'DFS yığın (ya da özyineleme), BFS kuyruk kullanır.'},
-      {l:'f', out:1, q:'"Red-Black ağaçlarında parent\'ın rengi siyahsa sağ child siyah olamaz" ifadesi doğru mudur?', at:'Yanlış. Kural kırmızı düğümün çocuklarının kırmızı olamayacağıdır; siyah ebeveynin siyah çocuğu olabilir.'},
+      {l:'f', t:'h9', q:'"Red-Black ağaçlarında parent\'ın rengi siyahsa sağ child siyah olamaz" ifadesi doğru mudur?', at:'Yanlış. Kural kırmızı düğümün çocuklarının kırmızı olamayacağıdır; siyah ebeveynin siyah çocuğu olabilir.'},
       {l:'g', q:'"Dengeli ikili arama ağacında farklı iki yaprak düğümünden kök düğüme olan yolların uzunlukları farkı en fazla 1\'dir" ifadesinin doğru olup olmadığını Evet ya da Hayır şeklinde cevaplayınız.', at:'Hayır. Denge koşulu her düğümün alt ağaç yükseklikleriyle ilgilidir; yaprak derinlikleri arasında 2 ya da daha fazla fark olabilir.'},
       {l:'h', q:'Bir fonksiyonda tanımlı yerel bir değişkenin adresini geri döndürmek anlamsal hataya yol açar ifadesinin doğru olup olmadığını Evet ya da Hayır şeklinde cevaplayınız.', at:'Evet. Fonksiyon bitince yerel değişkenin stack\'teki yeri geçersiz olur; o adresi kullanmak tanımsız davranıştır.'},
       {l:'i', q:'Heap sort algoritmasının karmaşıklığını O notasyonunda ifade ediniz.', at:'O(n log n).'},
@@ -491,7 +521,7 @@
   var EX = window.VY_EX || [], hl = window.VY_HL || function(s){ return esc(s); }, LIB = window.VY_ANIM_LIB || {};
   var esc = function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
   var CK = 'kaynaklar/veri-yapilari/cikmis/';
-  var WEEK = {h1:'Hafta 1 · Diziler', h2:'Hafta 2 · Matris', h3:'Hafta 3 · Listeler', h4:'Hafta 4 · Yığın', h5:'Hafta 5 · BST', h6:'Hafta 6 · Heap'};
+  var WEEK = {h1:'Hafta 1 · Diziler', h2:'Hafta 2 · Matris', h3:'Hafta 3 · Listeler', h4:'Hafta 4 · Yığın', h5:'Hafta 5 · BST', h6:'Hafta 6 · Heap', h7:'Hafta 7 · Hash', h8:'Hafta 8 · AVL', h9:'Hafta 9 · Red-black'};
   var animTitle = {}; (window.VY_ANIMS || []).forEach(function(a){ animTitle[a.id] = a.title; });
   var store = {
     get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
@@ -510,10 +540,14 @@
       mk(t[1], function(c){ st.nodes[id].l = c; }); mk(t[2], function(c){ st.nodes[id].r = c; }); })(spec, function(id){ st.root = id; });
     return st;
   }
+  function withH(st){   // düğümlerin altına yükseklik
+    (function h(id){ if(id == null) return 0; var n = st.nodes[id], v = Math.max(h(n.l), h(n.r)) + 1; n.s = 'h=' + v; return v; })(st.root);
+    return st;
+  }
   function draws(list){
     if(!list || !list.length || !LIB.DRAW) return '';
     return '<div class="ex-figs">' + list.map(function(d){
-      var svg = d.heap ? LIB.DRAW.heap({a:d.heap, n:d.heap.length, hl:[], sw:[]}) : LIB.DRAW.tree(treeState(d.tree || bstSpec(d.bst)));
+      var svg = d.heap ? LIB.DRAW.heap({a:d.heap, n:d.heap.length, hl:[], sw:[]}) : LIB.DRAW.tree(d.h ? withH(treeState(d.tree || bstSpec(d.bst))) : treeState(d.tree || bstSpec(d.bst)));
       return '<figure class="ex-fig">' + svg + (d.cap ? '<figcaption>' + esc(d.cap) + '</figcaption>' : '') + '</figure>';
     }).join('') + '</div>';
   }
@@ -536,11 +570,11 @@
     h += '<label class="ex-ok"><input type="checkbox" data-ok="' + key + '"' + (OK[key] ? ' checked' : '') + '> Doğru yaptım</label>';
     return h;
   }
-  function outNote(x){ return '<p class="ex-out">' + (hasSol(x) ? 'Final konusu, vize kapsamında değil; yine de kısa cevabı aşağıda.' : 'Final konusu (graf, hash ya da AVL), vize kapsamında değil. Çözüm eklenmedi; sorunun tamamı kâğıdın PDF\'inde.') + '</p>'; }
+  function outNote(x){ return '<p class="ex-out">' + (hasSol(x) ? 'Graf konusu: elimizdeki ders materyalinde (hafta 1–9) yok. Yine de kısa cevabı aşağıda.' : 'Graf konusu: elimizdeki ders materyalinde (hafta 1–9) yok, çözüm eklenmedi. Sorunun tamamı kâğıdın PDF\'inde.') + '</p>'; }
   function question(e, q){
     var key = e.id + '.' + q.n, h = '<article class="exq' + (q.out ? ' out' : '') + '">';
     h += '<div class="exq-top"><span class="exq-no">' + (q.n === '?' ? 'Soru' : 'Soru ' + esc(q.n)) + '</span>' + (ptsOf(q) ? '<span class="exq-pts">' + ptsOf(q) + ' puan</span>' : '') +
-      (q.t && WEEK[q.t] ? '<a class="chip" href="#' + q.t + '">' + WEEK[q.t] + '</a>' : '') + (q.out ? '<span class="tag wait">Final konusu</span>' : '') + '</div>';
+      (q.t && WEEK[q.t] ? '<a class="chip" href="#' + q.t + '">' + WEEK[q.t] + '</a>' : '') + (q.out ? '<span class="tag wait">Graf · materyal yok</span>' : '') + '</div>';
     h += '<p class="exq-q">' + esc(q.q) + '</p>';
     if(q.note) h += '<p class="fn-note"><b>Not:</b> ' + esc(q.note) + '</p>';
     if(q.qc) h += '<pre class="code hl">' + hl(q.qc) + '</pre>';
@@ -548,7 +582,7 @@
     if(q.subs){
       h += q.subs.map(function(s){
         var k = key + s.l;
-        return '<div class="exs' + (s.out ? ' out' : '') + '"><p class="exs-q"><b>' + esc(s.l) + ')</b> ' + esc(s.q) + (s.p ? ' <span class="exq-pts">(' + s.p + ' puan)</span>' : '') + (s.out ? ' <span class="tag wait">Final konusu</span>' : '') + '</p>' +
+        return '<div class="exs' + (s.out ? ' out' : '') + '"><p class="exs-q"><b>' + esc(s.l) + ')</b> ' + esc(s.q) + (s.p ? ' <span class="exq-pts">(' + s.p + ' puan)</span>' : '') + (s.out ? ' <span class="tag wait">Graf · materyal yok</span>' : '') + '</p>' +
           (s.qc ? '<pre class="code hl">' + hl(s.qc) + '</pre>' : '') +
           (hasSol(s) ? work(k, s.ac ? 6 : 2, s, true) : outNote(s)) + '</div>';
       }).join('');
@@ -613,13 +647,13 @@
     if(!idx) return;
     var groups = [['Vizeler', EX.filter(function(e){ return e.kind === 'Vize'; })], ['Final ve bütünleme', EX.filter(function(e){ return e.kind !== 'Vize'; })]];
     idx.innerHTML = groups.map(function(g){
-      return '<div class="section"><div class="section-title"><h2>' + g[0] + '</h2>' + (g[0] === 'Vizeler' ? '<p>Vize sınavının kendisi bunlar: önce bunları çöz</p>' : '<p>Vize konusuna giren soruları çözümlü, gerisi işaretli</p>') + '</div><div class="grid">' + g[1].map(function(e){
+      return '<div class="section"><div class="section-title"><h2>' + g[0] + '</h2>' + (g[0] === 'Vizeler' ? '<p>Vize sınavının kendisi bunlar: önce bunları çöz</p>' : '<p>Hash, AVL, red-black ve heap dahil çözümlü; sadece graf soruları işaretli</p>') + '</div><div class="grid">' + g[1].map(function(e){
         var weeks = [], inScope = 0, c = countOk(e);
         e.qs.forEach(function(q){ if(!q.out) inScope++; [q].concat(q.subs || []).forEach(function(x){ if(x.t && weeks.indexOf(x.t) < 0) weeks.push(x.t); }); });
         weeks.sort();
         return '<a class="card" href="#s-' + e.id + '"><span class="label">' + esc(e.kind) + ' · ' + esc(e.date) + '</span><h3>' + esc(e.title) + '</h3>' +
           '<p class="desc">' + weeks.map(function(w){ return WEEK[w].split(' · ')[1]; }).join(', ') + '</p>' +
-          '<div class="foot"><span class="meta">' + e.qs.length + ' soru' + (inScope < e.qs.length ? ' · ' + inScope + '\'i vize konusu' : '') + (c.ok ? ' · ' + c.ok + '/' + c.total + ' doğru' : '') + '</span><span class="go">Çöz →</span></div></a>';
+          '<div class="foot"><span class="meta">' + e.qs.length + ' soru' + (inScope < e.qs.length ? ' · ' + (e.qs.length - inScope) + '\'i graf' : '') + (c.ok ? ' · ' + c.ok + '/' + c.total + ' doğru' : '') + '</span><span class="go">Çöz →</span></div></a>';
       }).join('') + '</div></div>';
     }).join('');
   }
@@ -630,7 +664,7 @@
     Object.keys(WEEK).forEach(function(w){
       var sec = document.querySelector('[data-view="' + w + '"] .read > section'); if(!sec) return;
       var links = [];
-      EX.forEach(function(e){ e.qs.forEach(function(q){ if(!q.out && (q.t === w || (q.subs || []).some(function(s){ return s.t === w && !s.out; }))) links.push('<a class="chip" href="#s-' + e.id + '">' + esc(e.title.replace(' (ödev)', '').replace(' (telafi ödevi)', '')) + ' · ' + esc(q.n) + '. soru</a>'); }); });
+      EX.forEach(function(e){ e.qs.forEach(function(q){ if(!q.out && (q.t === w || (q.subs || []).some(function(s){ return s.t === w && !s.out; }))) links.push('<a class="chip" href="#s-' + e.id + '">' + esc(e.title.replace(' (ödev)', '').replace(' (telafi ödevi)', '')) + ' · ' + (q.n === '?' ? 'hash sorusu' : esc(q.n) + '. soru') + '</a>'); }); });
       if(!links.length) return;
       var box = sec.querySelector('.kod-week');
       if(!box){ box = document.createElement('div'); box.className = 'kod-week'; var head = sec.querySelector('.sec-head'); if(head) head.insertAdjacentElement('afterend', box); else sec.insertBefore(box, sec.firstChild); }
