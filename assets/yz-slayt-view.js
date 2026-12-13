@@ -29,8 +29,8 @@
   var done = function(w){ var n = 0; w.parts.forEach(function(p){ p.items.forEach(function(it){ if(it.n && OK[it.n]) n++; }); }); return n; };
 
   // haftanın rengi
-  var WC = {'3':'#3557D6', '4':'#0F7A6C', '5':'#B25F00', '6':'#2E7D32', '7':'#6B46C1'};
-  var WS = {'3':'#EAF0FD', '4':'#E5F4F1', '5':'#FBF0E2', '6':'#E8F4E9', '7':'#F0EAFC'};
+  var WC = {'3':'#3557D6', '4':'#0F7A6C', '5':'#B25F00', '6':'#2E7D32', '7':'#6B46C1', '10':'#B4235B', '11':'#0E7490', '12':'#9A3412', '13':'#4338CA'};
+  var WS = {'3':'#EAF0FD', '4':'#E5F4F1', '5':'#FBF0E2', '6':'#E8F4E9', '7':'#F0EAFC', '10':'#FCE8EF', '11':'#E0F2F6', '12':'#FBEDE6', '13':'#EAEAFB'};
   // slayt yazısını görselleştirir: "Etiket: açıklama" maddeleri kart ızgarası, kısa maddeler çip, şekil satırları ikonlu kutu;
   // anlatımda "Sınavda…" cümleleri ipucu kutusu olur
   function vis(root){
@@ -108,7 +108,7 @@
   var home = document.querySelector('[data-view="home"]'), parts = document.getElementById('yz-parts');
   var box = document.createElement('div'); box.className = 'section';
   function paint(){
-    box.innerHTML = '<div class="section-title"><h2>Slayt slayt hoca anlatımı</h2><p>143 slayt, sırasıyla</p></div><div class="grid">' +
+    box.innerHTML = '<div class="section-title"><h2>Slayt slayt hoca anlatımı</h2><p>' + S.weeks.reduce(function(a, w){ return a + count(w); }, 0) + ' slayt, sırasıyla</p></div><div class="grid">' +
       S.weeks.map(function(w){
         var d = done(w), c = count(w);
         return '<a class="card" href="#s' + w.no + '"><span class="label">Hafta ' + w.no + '</span><h3>' + esc(w.title) + '</h3>' +

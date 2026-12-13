@@ -681,3 +681,21 @@ table.cmp th .en{display:block;text-transform:none;letter-spacing:0;font-size:.8
 .sl-chips .sl-num{background:var(--wc);color:#fff;width:20px;height:20px;font-size:.75rem}
 .card.yok{opacity:.55;filter:grayscale(.6)}
 .card.yok:hover{opacity:.85}
+/* YZ final animasyonları */
+.yza-svg .cell rect{fill:#fff;stroke:#C9CFDB;stroke-width:1}
+.yza-svg .cell text{font-family:var(--f-mono);font-size:12.5px}
+.yza-svg .cell.hot rect{fill:#FFF6D6;stroke:#E0A800;stroke-width:2}
+.yza-svg .cell.new rect{fill:#E7F5EE;stroke:var(--ok);stroke-width:2.4}
+.yza-svg .cell.w0 rect{fill:#EEF2FD}.yza-svg .cell.w3 rect{fill:#EEF2FD}
+.yza-svg .cell.w1 rect{fill:#F4EFFC}.yza-svg .cell.w2 rect{fill:#F4EFFC}
+.yza-svg .cell.ok rect{fill:#E7F5EE}
+.yza-svg .cell.blk-m rect{fill:var(--bad-soft);stroke:#F2C2BC}
+.yza-svg .cell.dim{opacity:.3}
+.yza-svg .bar.s{fill:#D9730D}
+.yza-svg .bar.n{fill:#7A8395}
+.yza-svg .blk rect{fill:#E9EEFC;stroke:var(--accent);stroke-width:1.4}
+.yza-svg .blk rect.bk{fill:#D6DEF8}
+.yza-svg .blk.cur rect{fill:#FFE2C2;stroke:#D9730D;stroke-width:2.2}
+.yza-svg .blk.cur rect.bk{fill:#F6C99A}
+.yza-svg .blk.dim{opacity:.25}
+.yza-svg .tk.dim{opacity:.35}

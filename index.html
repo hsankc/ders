@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kasım 2026 Vize Haftası</title>
+<title>Final Hazırlığı · Aralık 2026</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=ym2">
+<link rel="stylesheet" href="assets/site.css?v=f1">
 <link rel="stylesheet" href="assets/ked.css?v=1">
 </head>
 <body>
 
 <header class="topbar"><div class="in">
-  <a class="brand" href="./"><i></i>Vize Haftası</a>
+  <a class="brand" href="./"><i></i>Final Hazırlığı</a>
   <nav aria-label="Dersler">
     <a href="yazilim-muhendisligi.html">Yazılım Müh.</a>
     <a href="veri-yapilari.html">Veri Yapıları</a>
@@ -27,12 +27,12 @@
 
 <main class="page">
   <div class="hero">
-    <h1>Kasım 2026 Vize Haftası</h1>
-    <p class="sub">2–6 Kasım arasındaki sınavlar. Notları hazır olan derse tıkla; her ders bölüm bölüm kartlara ayrıldı, istediğin parçayı istediğin sırayla çalışabilirsin.</p>
+    <h1>Aralık 2026 Final Hazırlığı</h1>
+    <p class="sub">Final tarihleri henüz belli değil. Final materyali gelen dersler en üstte; vize notları da yerinde duruyor. Her ders bölüm bölüm kartlara ayrıldı, istediğin parçayı istediğin sırayla çalışabilirsin.</p>
   </div>
 
   <div class="section">
-    <div class="section-title"><h2>Dersler</h2><p>Sınav tarihine göre sıralı</p></div>
+    <div class="section-title"><h2>Dersler</h2><p>Final notu hazır olanlar önce</p></div>
     <div class="grid wide" id="courses"></div>
   </div>
 </main>
@@ -42,18 +42,18 @@
 <script>
 (function(){
   var C = [
-    {k:'ym', ini:'YM', name:'Yazılım Mühendisliği', at:'2026-11-02T14:30:00+03:00', rooms:'A305 · A201 · A203', href:'yazilim-muhendisligi.html',
-     st:'ok', stTxt:'Notlar hazır', desc:'Vizede Bölüm 1, 3, 4, 6, 7 ve 11 (Mimari Tasarım); 2 ve 5 yok. Hocanın vize notu ve örnek cevaplar, özetler, 101 olası soru, bölüm testleri, sözlük ve slaytlar.'},
-    {k:'vy', ini:'VY', name:'Veri Yapıları', at:'2026-11-04T11:00:00+03:00', rooms:'A305 · A201 · A203 · A205 · A311 · Lab1 · Elk.Lab.', href:'veri-yapilari.html',
-     st:'ok', stTxt:'Notlar hazır', desc:'Hafta 1–6 (heap\'e kadar). Konu özetleri, 2020–2024 çıkmış soruların çözümleri, ders kodları ve slaytlar.'},
-    {k:'yz', ini:'YZ', name:'Yapay Zeka', at:'2026-11-04T15:00:00+03:00', rooms:'A201 · A203 · Lab1', href:'yapay-zeka.html',
-     st:'ok', stTxt:'Notlar hazır', desc:'Hafta 3–7: arama, yerel arama ve optimizasyon, makine öğrenmesi, metrikler, YSA. Slayt fotoğraflarından temiz notlar, çözümlü örnekler, kavram testi.'},
-    {k:'dif', ini:'DD', name:'Diferansiyel Denklemler', at:'2026-11-05T12:30:00+03:00', rooms:'A305 · A201 · A203 · A311 · Lab1', href:'diferansiyel-denklemler.html',
-     st:'ok', stTxt:'Notlar hazır', desc:'Hocanın ara sınav notları, Bölüm 1–8. Konu anlatımı, formüller, bütün soruların adım adım çözümü, yöntem tanıma testi.'},
-    {k:'ked', ini:'KED', name:'Kütle ve Enerji Denklikleri', at:'2026-11-06T10:00:00+03:00', rooms:'listeden kontrol et', href:'kutle-enerji-denklikleri.html',
-     st:'ok', stTxt:'Notlar hazır', desc:'Hafta 1–9: birimler ve birim çevirme, konsantrasyon, yoğunluk, sıcaklık–basınç, kütle denkliği. Animasyonlar, slayttaki bütün örneklerin çözümü, sınırsız pratik ve 7 indirilebilir PDF.'},
-    {k:'ddi', ini:'DDİ', name:'Doğal Dil İşlemeye Giriş', at:'2026-11-06T14:00:00+03:00', rooms:'A201 · A203 · Lab1', href:'dogal-dil-isleme.html',
-     st:'ok', stTxt:'Çalışma kartları', desc:'Sınav çoktan seçmeli ve kısa cevaplı. Bölüm bölüm kısa anlatım kartları, her kartta çıkmış tarzı soru, kısa cevap turu ve ezber kartı.'}
+    {k:'vy', ini:'VY', name:'Veri Yapıları', href:'veri-yapilari.html', fin:1,
+     stTxt:'Final notları hazır', desc:'Final: Hafta 6–9 eklendi (heap ve sonrası). Vize konuları Hafta 1–6 da duruyor: konu özetleri, çıkmış soruların çözümleri, ders kodları ve slaytlar.'},
+    {k:'yz', ini:'YZ', name:'Yapay Zeka', href:'yapay-zeka.html', fin:1,
+     stTxt:'Final notları hazır', desc:'Final: Hafta 10–13 eklendi. CNN, NLP ve Naive Bayes, RNN/LSTM, attention ve Transformer, BERT/GPT/T5, Mamba. Slayt slayt hoca anlatımı, çözümlü sorular, animasyonlar, test.'},
+    {k:'dif', ini:'DD', name:'Diferansiyel Denklemler', href:'diferansiyel-denklemler.html', fin:1,
+     stTxt:'Final notları hazır', desc:'Final: Bölüm 9–13 (birinci mertebe yüksek dereceli, yüksek mertebe lineer denklemler) ve ara sınav cevap anahtarı. Bütün soruların adım adım çözümü, yöntem tanıma testi.'},
+    {k:'ym', ini:'YM', name:'Yazılım Mühendisliği', href:'yazilim-muhendisligi.html',
+     stTxt:'Vize notları', desc:'Şimdilik vize kapsamı: Bölüm 1, 3, 4, 6, 7 ve 11. Final materyali gelince eklenecek.'},
+    {k:'ked', ini:'KED', name:'Kütle ve Enerji Denklikleri', href:'kutle-enerji-denklikleri.html',
+     stTxt:'Vize notları', desc:'Hafta 1–9: birimler, konsantrasyon, yoğunluk, sıcaklık–basınç, kütle denkliği. Animasyonlar, çözümlü örnekler, PDF\'ler.'},
+    {k:'ddi', ini:'DDİ', name:'Doğal Dil İşlemeye Giriş', href:'dogal-dil-isleme.html',
+     stTxt:'Vize notları', desc:'Vize çalışma kartları. Final materyali gelince eklenecek.'}
   ];
   var GUN = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   var esc = function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
@@ -69,13 +69,12 @@
   }
   function paint(){
     document.getElementById('courses').innerHTML = C.map(function(c){
-      var tagCls = c.st === 'ok' ? 'tag ok' : c.st === 'wait' ? 'tag wait' : 'tag';
+      var tagCls = c.fin ? 'tag ok' : 'tag';
       var inner =
         '<div class="hero-row"><span class="badge c-' + c.k + '">' + c.ini + '</span>' +
-        '<div style="min-width:0"><h3>' + esc(c.name) + '</h3><p class="meta">' + when(c.at) + '</p></div></div>' +
+        '<div style="min-width:0"><h3>' + esc(c.name) + '</h3><p class="meta">Final tarihi henüz belli değil</p></div></div>' +
         '<p class="desc">' + esc(c.desc) + '</p>' +
-        '<p class="meta">Salon: ' + esc(c.rooms) + '</p>' +
-        '<div class="foot"><span class="' + tagCls + '">' + esc(c.stTxt) + '</span><span class="meta">' + left(c.at) + '</span></div>' +
+                '<div class="foot"><span class="' + tagCls + '">' + esc(c.stTxt) + '</span></div>' +
         (c.href ? '<span class="go">Notları aç →</span>' : '');
       return c.href ? '<a class="card" href="' + c.href + '">' + inner + '</a>' : '<div class="card dim">' + inner + '</div>';
     }).join('');

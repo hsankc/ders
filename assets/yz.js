@@ -23,7 +23,7 @@
   var $ = function(sel, el){ return (el || document).querySelector(sel); };
   var $$ = function(sel, el){ return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
   var byNo = function(n){ return CH.filter(function(c){ return String(c.no) === String(n); })[0]; };
-  var nameOf = function(ch){ return ch.lbl || 'Bölüm ' + ch.no; };
+  var nameOf = function(ch){ return ch.lbl || 'Bölüm ' + (ch.num || ch.no); };
   // animasyon/şekil yer tutucusu; yz-anim.js bunları doldurur
   var anim = function(a){ return (Array.isArray(a) ? a : [a]).map(function(c){ return '<div class="yza" data-cfg="' + esc(JSON.stringify(c)) + '"></div>'; }).join(''); };
 
@@ -46,7 +46,7 @@
       t.r.map(function(r){ return '<tr>' + r.map(function(c){ return '<td>' + tx(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   function konuBox(ch, k, j){
-    return '<div class="box' + (k.ek ? ' ek' : '') + '"><h3><span class="n">' + ch.no + '.' + (j + 1) + '</span>' + tx(k.h) + (k.ek ? ' <span class="tag accent">Ek · slaytta yok</span>' : '') + '</h3>' +
+    return '<div class="box' + (k.ek ? ' ek' : '') + '"><h3><span class="n">' + (ch.num || ch.no) + '.' + (j + 1) + '</span>' + tx(k.h) + (k.ek ? ' <span class="tag accent">Ek · slaytta yok</span>' : '') + '</h3>' +
       (k.p || []).map(para).join('') + (k.f || []).map(disp).join('') +
       (k.li ? '<ul>' + k.li.map(function(s){ return '<li>' + tx(s) + '</li>'; }).join('') + '</ul>' : '') +
       (k.ol ? '<ol class="dsteps">' + k.ol.map(function(s){ return '<li>' + tx(s) + '</li>'; }).join('') + '</ol>' : '') +
@@ -142,6 +142,7 @@
   function paintHome(){
     var groups = [];
     CH.forEach(function(ch){ var g = groups.filter(function(x){ return x.name === ch.grp; })[0]; if(!g){ g = {name:ch.grp, list:[]}; groups.push(g); } g.list.push(ch); });
+    groups.sort(function(a, b){ return (b.list[0].fin ? 1 : 0) - (a.list[0].fin ? 1 : 0); });
     $('#yz-parts').innerHTML = groups.map(function(g){
       return '<div class="section"><div class="section-title"><h2>' + esc(g.name) + '</h2><p>' + g.list.length + ' bölüm</p></div><div class="grid">' +
         g.list.map(function(ch){
@@ -155,7 +156,7 @@
 
   // ---------- formül kâğıdı
   $('#formul-all').innerHTML = CH.filter(function(ch){ return ch.formul.length; }).map(function(ch){
-    return '<div class="fsec"><h2><span class="n">' + (ch.lbl ? '' : ch.no) + '</span>' + esc(ch.title) + '</h2>' + fcards(ch.formul) + '</div>';
+    return '<div class="fsec"><h2><span class="n">' + (ch.lbl ? '' : (ch.num || ch.no)) + '</span>' + esc(ch.title) + '</h2>' + fcards(ch.formul) + '</div>';
   }).join('');
   $('#print-f').addEventListener('click', function(){ window.print(); });
 
@@ -242,7 +243,7 @@
 
   // ---------- yönlendirme
   function route(){
-    var h = location.hash.slice(1), m = /^b(\d+)-q(\d+)$/.exec(h), sl = /^s(\d)-(\d+)$/.exec(h), id = m ? 'b' + m[1] : sl ? 's' + sl[1] : h;
+    var h = location.hash.slice(1), m = /^b(\d+)-q(\d+)$/.exec(h), sl = /^s(\d+)-(\d+)$/.exec(h), id = m ? 'b' + m[1] : sl ? 's' + sl[1] : h;
     if(!/^[\w-]+$/.test(id) || !$('[data-view="' + id + '"]')) id = 'home';
     $$('.view').forEach(function(el){ el.hidden = el.dataset.view !== id; });
     var v = $('[data-view="' + id + '"]');

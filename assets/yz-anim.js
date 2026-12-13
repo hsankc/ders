@@ -40,7 +40,7 @@
     taf: {w: 440, h: 230, r: 19, kids: {A: ['B', 'C', 'D'], C: ['E'], D: ['F']}, extra: [['C', 'F']], pos: {A: [220, 30], B: [90, 110], C: [220, 110], D: [350, 110], E: [190, 195], F: [350, 195]}}
   };
   var ALG = {bfs: 'BFS', dfs: 'DFS', ucs: 'UCS', greedy: 'Greedy', astar: 'A*', pre: 'Preorder', post: 'Postorder', sdfs: 'DFS (yığın)',
-    hc: 'Tepe tırmanma', sa: 'Tavlama (zar tuttu)', sa2: 'Tavlama (zar tutmadı)', tabu: 'Tabu arama'};
+    max: 'Max', avg: 'Average', min: 'Min', scaled: '÷√d_k ile', raw: 'Ölçeklemeden', bert: 'BERT', gpt: 'GPT', hc: 'Tepe tırmanma', sa: 'Tavlama (zar tuttu)', sa2: 'Tavlama (zar tutmadı)', tabu: 'Tabu arama'};
 
   function adjOf(G){
     var a = {};
@@ -449,6 +449,122 @@
     ];
   }
 
+  // ================================================================ FİNAL: CNN, NB, ATTENTION, MASKE
+  // ızgara çizer: m matris, x0,y0 sol üst, c hücre boyu, hl(r,c) → sınıf
+  function grid(m, x0, y0, c, hl, fmtv){
+    var s = '';
+    m.forEach(function(row, r){ row.forEach(function(v, k){
+      var cl = hl ? hl(r, k) : '';
+      s += '<g class="cell ' + (cl || '') + '"><rect x="' + (x0 + k * c) + '" y="' + (y0 + r * c) + '" width="' + c + '" height="' + c + '"/>' + (v === '' || v == null ? '' : T(x0 + k * c + c / 2, y0 + r * c + c / 2 + 4.5, fmtv ? fmtv(v) : v)) + '</g>';
+    }); });
+    return s;
+  }
+  var CONV_IN = [[3, 0, 1, 2, 0], [1, 5, 8, 1, 0], [0, 2, 7, 4, 3], [1, 0, 5, 9, 1], [2, 3, 0, 1, 4]], CONV_K = [[1, 0, -1], [1, 0, -1], [1, 0, -1]];
+  function convFrames(){
+    var out = [[], [], []], F = [], c = 34;
+    for(var i = 0; i < 3; i++) for(var j = 0; j < 3; j++){ var s = 0; for(var a = 0; a < 3; a++) for(var b = 0; b < 3; b++) s += CONV_IN[i + a][j + b] * CONV_K[a][b]; out[i][j] = s; }
+    function frame(pi, pj, note){
+      var o = out.map(function(r, i){ return r.map(function(v, j){ return pi == null || i * 3 + j <= pi * 3 + pj ? v : ''; }); });
+      var body = T(85, 16, 'Giriş 5×5', 'cap') + grid(CONV_IN, 0, 24, c, function(r, k){ return pi != null && r >= pi && r < pi + 3 && k >= pj && k < pj + 3 ? 'hot' : ''; }) +
+        T(232, 16, 'Filtre 3×3', 'cap') + grid(CONV_K, 181, 58, c, null) + T(232, 180, '×  topla', 'cap') +
+        T(368, 16, 'Çıktı 3×3', 'cap') + grid(o, 317, 58, c, function(r, k){ return pi != null && r === pi && k === pj ? 'new' : ''; });
+      F.push({svg: svg(430, 200, body), note: note});
+    }
+    frame(null, null, 'Filtrenin sol sütunu **+1**, sağ sütunu **−1**: pencerenin sol tarafı ile sağ tarafının farkını alır. Fark büyükse orada **dikey kenar** var. Boyut: (5 − 3)/1 + 1 = **3**.');
+    for(var i2 = 0; i2 < 3; i2++) for(var j2 = 0; j2 < 3; j2++){
+      var L = 0, Rr = 0; for(var a2 = 0; a2 < 3; a2++){ L += CONV_IN[i2 + a2][j2]; Rr += CONV_IN[i2 + a2][j2 + 2]; }
+      frame(i2, j2, '**Konum (' + (i2 + 1) + ', ' + (j2 + 1) + '):** sol sütun ' + [0, 1, 2].map(function(a){ return CONV_IN[i2 + a][j2]; }).join(' + ') + ' = ' + L + ', sağ sütun ' + [0, 1, 2].map(function(a){ return CONV_IN[i2 + a][j2 + 2]; }).join(' + ') + ' = ' + Rr + ' → ' + L + ' − ' + Rr + ' = **' + out[i2][j2] + '**.' + (i2 === 2 && j2 === 2 ? ' Öznitelik haritası tamam. ReLU uygulanırsa negatifler 0 olur: 0 0 13 / 0 0 16 / 0 0 4.' : ''));
+    }
+    return F;
+  }
+  var POOL_IN = [[7, 3, 8, 2], [1, 9, 0, 5], [4, 2, 6, 1], [0, 3, 7, 8]];
+  function poolFrames(kind){
+    kind = kind || 'max';
+    var name = {max: 'en büyük', avg: 'ortalama', min: 'en küçük'}[kind], out = [['', ''], ['', '']], F = [], c = 40;
+    var f = function(v){ return typeof v === 'number' ? fmt(v) : v; };
+    function draw(wi, note){
+      var body = T(80, 16, 'Giriş 4×4', 'cap') + grid(POOL_IN, 0, 24, c, function(r, k){ var w = Math.floor(r / 2) * 2 + Math.floor(k / 2); return wi != null && w === wi ? 'hot' : 'w' + (Math.floor(r / 2) * 2 + Math.floor(k / 2)); }) +
+        T(272, 16, 'Çıktı 2×2', 'cap') + grid(out, 232, 64, c, function(r, k){ return wi != null && r * 2 + k === wi ? 'new' : ''; }, f);
+      F.push({svg: svg(330, 190, body), note: note});
+    }
+    draw(null, '2×2 pencere, adım 2: pencereler **örtüşmez**, 4 pencere → çıktı 2×2. Her pencereden **' + name + '** alınır.');
+    for(var w = 0; w < 4; w++){
+      var r0 = Math.floor(w / 2) * 2, k0 = (w % 2) * 2, v = [POOL_IN[r0][k0], POOL_IN[r0][k0 + 1], POOL_IN[r0 + 1][k0], POOL_IN[r0 + 1][k0 + 1]];
+      var res = kind === 'max' ? Math.max.apply(0, v) : kind === 'min' ? Math.min.apply(0, v) : (v[0] + v[1] + v[2] + v[3]) / 4;
+      out[r0 / 2][k0 / 2] = res;
+      draw(w, '**' + (w + 1) + '. pencere** {' + v.join(', ') + '} → ' + (kind === 'avg' ? '(' + v.join(' + ') + ') / 4 = ' : name + ' = ') + '**' + fmt(res) + '**.' + (w === 3 ? ' Parametre öğrenilmez; derinlik değişmez.' : ''));
+    }
+    return F;
+  }
+  function cnnsizeFrames(){
+    var L = [['Giriş', 28, 1, '28×28×1', 'Gri resim, 1 kanal.'], ['Conv 32 · 3×3', 26, 32, '26×26×32', '(28 − 3 + 0)/1 + 1 = **26**; derinlik = filtre sayısı = **32**. ReLU boyutu değiştirmez.'],
+      ['MaxPool 2×2', 13, 32, '13×13×32', '(26 − 2)/2 + 1 = **13**; pooling derinliği değiştirmez.'], ['Conv 64 · 3×3', 11, 64, '11×11×64', '(13 − 3)/1 + 1 = **11**; 64 filtre (her biri 3×3×32).'],
+      ['MaxPool 2×2', 5, 64, '5×5×64', '(11 − 2)/2 = 4,5 → **aşağı** yuvarla 4, +1 = **5**.'], ['Flatten', 0, 1600, '1600', '5 · 5 · 64 = **1600** elemanlı vektör.'], ['Dense', 0, 64, '64', '64 nöronlu tam bağlı katman.'], ['Softmax', 0, 10, '10', '10 rakamın olasılığı: "%98 → **7**".']];
+    var F = [];
+    for(var s = 0; s < L.length; s++){
+      var body = '';
+      L.forEach(function(l, i){
+        var x = 8 + i * 72, on = i <= s, cls = 'blk' + (i === s ? ' cur' : '') + (on ? '' : ' dim');
+        if(l[1]){ var h = 20 + l[1] * 3.2, dp = Math.min(22, 4 + l[2] / 4); body += '<g class="' + cls + '"><rect x="' + (x + dp) + '" y="' + (130 - h / 2 - dp) + '" width="' + (h * .55) + '" height="' + h + '" rx="3" class="bk"/><rect x="' + x + '" y="' + (130 - h / 2) + '" width="' + (h * .55) + '" height="' + h + '" rx="3"/></g>'; }
+        else { var hh = Math.min(170, 20 + l[2] / 10); body += '<g class="' + cls + '"><rect x="' + (x + 18) + '" y="' + (130 - hh / 2) + '" width="14" height="' + hh + '" rx="3"/></g>'; }
+        body += T(x + 28, 238, l[3], 'ls' + (on ? '' : ' dim')) + T(x + 28, 254, l[0], 'tk' + (on ? '' : ' dim'));
+      });
+      F.push({svg: svg(590, 262, body), note: '**' + L[s][0] + ' → ' + L[s][3] + ':** ' + L[s][4]});
+    }
+    return F;
+  }
+  function nbFrames(){
+    var W = [['acil', 1, 1], ['bedava', 2, 0], ['kredi', 2, 1]], F = [];
+    function bars(sp, no, note, side){
+      var mx = Math.max(sp, no), body = T(60, 40, 'Spam', 'lv') + T(60, 100, 'Normal', 'lv');
+      body += '<rect class="bar s" x="110" y="24" height="26" rx="4" width="' + (sp / mx * 300) + '"/><rect class="bar n" x="110" y="84" height="26" rx="4" width="' + (no / mx * 300) + '"/>';
+      body += T(110 + sp / mx * 300 + 8, 42, fmt(sp), 'pl', ' style="text-anchor:start"') + T(110 + no / mx * 300 + 8, 102, fmt(no), 'pl', ' style="text-anchor:start"');
+      F.push({svg: svg(470, 130, body), note: note, side: side});
+    }
+    var tb = function(k){ return '<div class="yza-ds"><span class="yza-lbl">Kelime olasılıkları (payda 9 + 13 = 22)</span><div class="yza-chips">' + W.slice(0, k).map(function(w){ return '<span class="yza-chip">' + w[0] + ': S ' + (w[1] + 1) + '/22 · N ' + (w[2] + 1) + '/22</span>'; }).join('') + '</div></div>'; };
+    var sp = 0.5, no = 0.5;
+    bars(1, 1, '**Öncül:** 3 spam, 3 normal → P(Spam) = P(Normal) = 0,5. Mesaj: "acil bedava kredi". Ölçek ×21296 ile çizildi (eşit başlıyor).', tb(0));
+    W.forEach(function(w, i){
+      sp *= (w[1] + 1) / 22; no *= (w[2] + 1) / 22;
+      bars(sp * 21296, no * 21296, '**' + w[0] + ':** spam ' + w[1] + ' kez → (' + w[1] + ' + 1)/22, normal ' + w[2] + ' kez → (' + w[2] + ' + 1)/22.' + (w[2] === 0 ? ' Laplace olmasa normal skor **0** olurdu.' : '') + ' Skorlar (×21296): spam ' + fmt(sp * 21296) + ', normal ' + fmt(no * 21296) + '.', tb(i + 1));
+    });
+    bars(18, 4, '**Karar:** 18/21296 > 4/21296 → **SPAM**. Normalize: 18 / (18 + 4) ≈ **%81,8** spam.', tb(3));
+    return F;
+  }
+  var AT_W = ['Kedi', 'sütü', 'içti', 'çünkü', 'o', 'çok', 'açtı'], AT_S = [8.2, 1.1, 3.4, 0.8, 2.1, 1.3, 4.2], AT_SL = [72, 2, 8, 1, 4, 2, 11];
+  function attnFrames(mode){
+    var scaled = mode !== 'raw', F = [];
+    function chart(vals, mx, lab, note, pct){
+      var body = '';
+      AT_W.forEach(function(w, i){
+        var y = 10 + i * 26, wd = Math.max(1, vals[i] / mx * 300);
+        body += T(64, y + 15, w, 'lv', ' style="text-anchor:end"') + '<rect class="bar ' + (i === 0 ? 's' : 'n') + '" x="74" y="' + y + '" height="18" rx="3" width="' + wd + '"/>' + T(80 + wd, y + 14, (pct ? fmt(vals[i]) + '%' : fmt(vals[i])), 'pl', ' style="text-anchor:start"');
+      });
+      F.push({svg: svg(460, 196, body), note: note, side: '<div class="yza-ds"><span class="yza-lbl">' + lab + '</span></div>'});
+    }
+    chart(AT_S, 8.2, 'Adım 1 · alaka puanı q·k', '**Adım 1:** "o" kelimesinin sorgusu her kelimenin anahtarıyla iç çarpılır. En yüksek **Kedi 8,2**, sonra açtı 4,2.');
+    var sc = AT_S.map(function(s){ return scaled ? s / 8 : s; });
+    if(scaled) chart(sc, 1.025, 'Adım 2 · ÷ √d_k = ÷ 8', '**Adım 2:** d_k = 64, √64 = 8. Kedi 8,2/8 = 1,025 … Puanlar makul aralığa çekilir.');
+    else chart(sc, 8.2, 'Adım 2 · ölçekleme YOK', '**Ölçeklemeden** devam edersek puanlar büyük kalır.');
+    var ex = sc.map(Math.exp), z = ex.reduce(function(a, b){ return a + b; }, 0), p = ex.map(function(e){ return e / z * 100; });
+    chart(p, Math.max.apply(0, p), 'Adım 3 · softmax (gerçek hesap)', scaled ? '**Adım 3:** gerçek softmax: Kedi ≈ **%' + fmt(p[0]) + '**, açtı ≈ %' + fmt(p[6]) + '. Ölçekleme dağılımı yumuşattı; Kedi yine en yüksek.' : '**Adım 3 (ölçeksiz):** Kedi ≈ **%' + fmt(p[0]) + '**; ağırlığın neredeyse tamamı tek kelimede: softmax **doydu**, diğerlerinin gradyanı ~0. √d_k bunu önler.', true);
+    chart(AT_SL, 72, 'Slayttaki temsili yüzdeler', '**Slayttaki** dağılım (Kedi %72, açtı %11) fikri göstermek için verilmiş; hesapla birebir tutmaz. Sıralama aynı.', true);
+    F.push({svg: svg(460, 120, T(230, 50, 'z_o = 0,72·v_Kedi + 0,11·v_açtı + 0,08·v_içti + …', 'lv') + T(230, 80, '→ "aç olan kedi" bilgisini taşıyan bağlamsal vektör', 'cap')), note: '**Adım 4:** değer vektörleri yüzdelerle çarpılıp toplanır. "o" artık sıradan bir zamir değil.'});
+    return F;
+  }
+  function maskFrames(kind){
+    var w = ['Kedi', 'sütü', 'hemen', 'içti'], F = [], c = 46, gpt = kind !== 'bert';
+    for(var s = -1; s < 4; s++){
+      var m = w.map(function(_, i){ return w.map(function(_, j){ return gpt && j > i ? '−∞' : '0'; }); });
+      var body = grid(m, 90, 40, c, function(r, k){ return (gpt && k > r ? 'blk-m' : 'ok') + (s >= 0 && r !== s ? ' dim' : ''); });
+      w.forEach(function(x, i){ body += T(84, 40 + i * c + c / 2 + 4, x, 'lv', ' style="text-anchor:end"') + T(90 + i * c + c / 2, 32, x, 'tk'); });
+      body += T(90 + 2 * c, 14, 'satır = sorgu (bakan), sütun = anahtar (bakılan)', 'cap');
+      var see = s < 0 ? '' : w.filter(function(_, j){ return !gpt || j <= s; }).join(', ');
+      F.push({svg: svg(300, 236, body), note: s < 0 ? (gpt ? '**GPT (decoder-only):** köşegen ve altı 0, **üst üçgen −∞**. Softmax sonrası −∞ hücreler 0 olur: gelecek görülmez.' : '**BERT (encoder-only):** maske tamamen **0**; her kelime cümlenin tamamını (sol + sağ) görür.') : '**"' + w[s] + '"** şunlara bakabilir: ' + see + '.' + (gpt && s < 3 ? ' Sonrakiler maskeli (kopya yok).' : '')});
+    }
+    return F;
+  }
+
   // ================================================================ OYNATICI
   function player(el, frames, cfg){
     var i = 0, timer = null;
@@ -512,6 +628,12 @@
       case 'ga': return gaFrames();
       case 'kfold': return kfoldFrames();
       case 'act': return actFrames();
+      case 'conv': return convFrames();
+      case 'pool': return poolFrames(cfg.alg);
+      case 'cnnsize': return cnnsizeFrames();
+      case 'nb': return nbFrames();
+      case 'attn': return attnFrames(cfg.alg);
+      case 'mask': return maskFrames(cfg.alg);
     }
     return [{svg: '', note: 'Bilinmeyen animasyon: ' + cfg.t}];
   }
