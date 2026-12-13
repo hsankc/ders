@@ -3,8 +3,10 @@
 (function(){
   var D = window.DIF;
   var CH = D.chapters.slice().sort(function(a, b){ return a.no - b.no; });
-  var PDF = 'kaynaklar/diferansiyel/ders-notlari-arasinav.pdf', OFF = 4; // basılı sayfa + 4 = PDF sayfası
-  var GO = {ayr:5, axby:5, xy:5, x2y2:5, hom:6, kay:6, tam:7, carp:7, lin:8, ber:8, ric:8};
+  // vize notu: basılı sayfa + 4 = PDF sayfası; final notunda (bölüm 9–13) ch.pdf ve ch.off ayrı
+  var PDF = 'kaynaklar/diferansiyel/ders-notlari-arasinav.pdf', OFF = 4;
+  var GO = {ayr:5, axby:5, xy:5, x2y2:5, hom:6, kay:6, tam:7, carp:7, lin:8, ber:8, ric:8,
+    pcarp:9, yg:9, clai:10, lag:10, xf:10, kar:11, bk:12, ce:13, leg:13};
   var esc = function(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   // **kalın** dışında metin olduğu gibi kalır; $...$ kısımlarını KaTeX sonra işler
   var tx = function(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
@@ -22,7 +24,8 @@
     return out.map(function(s){ return s.trim(); }).filter(Boolean);
   }
   var disp = function(f){ return '<div class="dmath">' + parts(f).map(function(p){ return '<div class="dp">$$' + esc(p) + '$$</div>'; }).join('') + '</div>'; };
-  var pdfAt = function(pages){ return PDF + '#page=' + (parseInt(pages, 10) + OFF); };
+  var pdfAt = function(ch){ return (ch.pdf || PDF) + '#page=' + (parseInt(ch.pages, 10) + (ch.off != null ? ch.off : OFF)); };
+  var pgLbl = function(ch){ return (ch.fin ? 'final notu ' : '') + 's.' + ch.pages; };
   var $ = function(sel, el){ return (el || document).querySelector(sel); };
   var $$ = function(sel, el){ return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
 
@@ -88,7 +91,7 @@
     var konu = '<div class="prose">' + ch.konu.map(function(k, j){
       return '<div class="box' + (k.ek ? ' ek' : '') + '"><h3><span class="n">' + ch.no + '.' + (j + 1) + '</span>' + esc(k.h) + (k.ek ? ' <span class="tag accent">Ek · notta yok</span>' : '') + '</h3>' +
         (k.p || []).map(para).join('') + (k.f || []).map(disp).join('') + (k.p2 || []).map(para).join('') + '</div>';
-    }).join('') + '<p class="muted src">Orijinal: <a href="' + pdfAt(ch.pages) + '" target="_blank" rel="noopener">hocanın ders notu, s.' + ch.pages + '</a></p></div>';
+    }).join('') + '<p class="muted src">Orijinal: <a href="' + pdfAt(ch) + '" target="_blank" rel="noopener">hocanın ders notu, ' + pgLbl(ch) + '</a></p></div>';
     var formul = '<div class="fgrid">' + ch.formul.map(function(f){ return '<div class="fcard"><span class="lbl-sm">' + tx(f[0]) + '</span>' + disp(f[1]) + '</div>'; }).join('') + '</div>';
     var soru = '<div class="toolbar ex-bar"><button class="btn" type="button" data-openall>Bütün çözümleri aç</button><span class="ex-score" data-score>' + scoreTxt(ch) + '</span></div>' +
       '<p class="muted">Önce kâğıtta ya da kutuda kendin çöz, sonra çözümü aç. Doğru yaptıklarını işaretle; bu tarayıcıda saklanır.</p>' +
@@ -96,7 +99,7 @@
     var taktik = '<div class="prose"><div class="box"><h3>Soru taktikleri</h3><ul>' + ch.taktik.map(function(t){ return '<li>' + tx(t) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="note"><b class="t">Sık yapılan hatalar</b><ul>' + ch.hata.map(function(t){ return '<li>' + tx(t) + '</li>'; }).join('') + '</ul></div></div>';
     sec.innerHTML = '<a class="back" href="#">← Tüm bölümler</a>' +
-      '<div class="view-head"><span class="label">Bölüm ' + ch.no + ' · s.' + ch.pages + '</span><h1>' + esc(ch.title) + '</h1><p class="muted lead">' + tx(ch.ozet) + '</p></div>' +
+      '<div class="view-head"><span class="label">Bölüm ' + ch.no + ' · ' + pgLbl(ch) + '</span><h1>' + esc(ch.title) + '</h1><p class="muted lead">' + tx(ch.ozet) + '</p></div>' +
       '<div class="tabs" role="tablist" aria-label="Bölüm ' + ch.no + ' bölümleri">' +
         '<button type="button" role="tab" data-tab="konu" aria-selected="true">Konu anlatımı</button>' +
         '<button type="button" role="tab" data-tab="formul" aria-selected="false">Formüller · ' + ch.formul.length + '</button>' +
@@ -143,20 +146,26 @@
     if(e.target.checked) OK[k] = 1; else delete OK[k];
     save('dif.ok', OK);
     $$('[data-ok="' + k.replace(/"/g, '\\"') + '"]').forEach(function(b){ b.checked = e.target.checked; });
-    var ch = CH.filter(function(c){ return String(c.no) === k.split('/')[0]; })[0];
+    var no = k.split('/')[0];
+    if(no === VZ.no){ var vs = $('#vize-score'); if(vs) vs.textContent = scoreTxt(VZ); return; }
+    var ch = CH.filter(function(c){ return String(c.no) === no; })[0]; if(!ch) return;
     var sc = $('[data-view="b' + ch.no + '"] [data-score]'); if(sc) sc.textContent = scoreTxt(ch);
     paintHome();
   });
 
+  // ---------- ara sınav cevap anahtarı (bölüm gibi davranan sözde bölüm)
+  var VZ = {no:'v', qs:(D.vize && D.vize.qs) || []};
+
   // ---------- ana sayfa kartları
   function paintHome(){
     var groups = [];
-    CH.forEach(function(ch){ var g = groups.filter(function(x){ return x.name === ch.grp; })[0]; if(!g){ g = {name:ch.grp, list:[]}; groups.push(g); } g.list.push(ch); });
+    CH.forEach(function(ch){ var g = groups.filter(function(x){ return x.name === ch.grp; })[0]; if(!g){ g = {name:ch.grp, fin:ch.fin, list:[]}; groups.push(g); } g.list.push(ch); });
+    groups = groups.filter(function(g){ return g.fin; }).concat(groups.filter(function(g){ return !g.fin; })); // finalde yeni bölümler önce
     $('#dif-chapters').innerHTML = groups.map(function(g){
       return '<div class="section"><div class="section-title"><h2>' + esc(g.name) + '</h2><p>Bölüm ' + g.list[0].no + '–' + g.list[g.list.length - 1].no + '</p></div><div class="grid">' +
         g.list.map(function(ch){
           var k = keysOf(ch), n = k.filter(function(x){ return OK[x]; }).length;
-          return '<a class="card" href="#b' + ch.no + '"><span class="label">Bölüm ' + ch.no + ' · s.' + ch.pages + '</span><h3>' + esc(ch.title) + '</h3><p class="desc">' + esc(ch.ozet) + '</p>' +
+          return '<a class="card" href="#b' + ch.no + '"><span class="label">Bölüm ' + ch.no + ' · ' + pgLbl(ch) + '</span><h3>' + esc(ch.title) + '</h3><p class="desc">' + esc(ch.ozet) + '</p>' +
             '<div class="foot"><span class="meta">' + k.length + ' soru' + (n ? ' · ' + n + ' doğru' : '') + '</span>' + (DONE[ch.no] ? '<span class="tag ok">Bitti</span>' : '<span class="go">Aç →</span>') + '</div></a>';
         }).join('') + '</div></div>';
     }).join('');
@@ -164,9 +173,13 @@
   paintHome();
 
   // ---------- hangi yöntem?
-  $('#karar').innerHTML = '<ol class="karar">' + D.karar.map(function(k){
-    return '<li class="box"><h3>' + tx(k.q) + '</h3><p>' + tx(k.a) + '</p>' + (k.go ? '<a class="go-link" href="#b' + k.go + '">Bölüm ' + k.go + ' →</a>' : '') + '</li>';
-  }).join('') + '</ol>';
+  function kararHTML(list){
+    return '<ol class="karar">' + list.map(function(k){
+      return '<li class="box"><h3>' + tx(k.q) + '</h3><p>' + tx(k.a) + '</p>' + (k.go ? '<a class="go-link" href="#b' + k.go + '">Bölüm ' + k.go + ' →</a>' : '') + '</li>';
+    }).join('') + '</ol>';
+  }
+  $('#karar').innerHTML = kararHTML(D.karar);
+  if($('#karar-f') && D.kararF) $('#karar-f').innerHTML = kararHTML(D.kararF);
 
   // ---------- formül kâğıdı
   $('#formul-all').innerHTML = CH.map(function(ch){
@@ -193,22 +206,32 @@
   }).join('');
 
   // ---------- son 10 dakika
-  $('#son-all').innerHTML = '<ol class="son">' + D.son.map(function(s){ return '<li>' + tx(s) + '</li>'; }).join('') + '</ol>';
+  var sonOl = function(l){ return '<ol class="son">' + l.map(function(s){ return '<li>' + tx(s) + '</li>'; }).join('') + '</ol>'; };
+  $('#son-all').innerHTML = (D.sonF ? '<h2 class="son-h">Final konuları · Bölüm 9–13</h2>' + sonOl(D.sonF) + '<h2 class="son-h">Vize konuları · Bölüm 1–8</h2>' : '') + sonOl(D.son);
 
   // ---------- yöntem tanıma testi
   var testHost = $('#test-list'), testScore = $('#test-score');
+  var TSET = {f:{q:D.testF || [], m:D.yontemlerF || []}, v:{q:D.test, m:D.yontemler}}, tset = D.testF ? 'f' : 'v';
+  $$('#test-set button').forEach(function(b){
+    b.addEventListener('click', function(){
+      tset = b.dataset.set;
+      $$('#test-set button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      buildTest();
+    });
+  });
   function buildTest(){
-    var list = D.test.map(function(t, i){ return {t:t, i:i}; });
+    var T = TSET[tset];
+    var list = T.q.map(function(t, i){ return {t:t, i:i}; });
     for(var i = list.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = list[i]; list[i] = list[j]; list[j] = x; }
     var right = 0, done = 0;
     testScore.textContent = '';
     testHost.innerHTML = list.map(function(o, n){
       return '<div class="qz" data-i="' + o.i + '"><span class="qn">' + (n + 1) + ' / ' + list.length + '</span><div class="qeq">$$' + esc(o.t.e) + '$$</div>' +
-        '<div class="mopts">' + D.yontemler.map(function(m){ return '<button type="button" class="opt" data-m="' + m[0] + '">' + esc(m[1]) + '</button>'; }).join('') + '</div><p class="qexp" hidden></p></div>';
+        '<div class="mopts">' + T.m.map(function(m){ return '<button type="button" class="opt" data-m="' + m[0] + '">' + esc(m[1]) + '</button>'; }).join('') + '</div><p class="qexp" hidden></p></div>';
     }).join('');
     delete testHost.dataset.km; math(testHost);
     $$('.qz', testHost).forEach(function(box){
-      var t = D.test[+box.dataset.i];
+      var t = T.q[+box.dataset.i];
       $$('button.opt', box).forEach(function(b){
         b.addEventListener('click', function(){
           var good = t.a.indexOf(b.dataset.m) >= 0;
@@ -228,10 +251,11 @@
   buildTest();
 
   // ---------- karışık pratik
-  var kHost = $('#kar-q'), kAll = $('#kar-all'), last = -1;
+  var kHost = $('#kar-q'), kSet = 'f', last = -1;
+  var KSET = {f:function(no){ return no >= 9; }, v:function(no){ return no >= 5 && no <= 8; }, h:function(){ return true; }};
   function pool(){
     var p = [];
-    CH.forEach(function(ch){ if(ch.no >= 5 || kAll.checked) ch.qs.forEach(function(q, i){ if(!q.subs) p.push({ch:ch, q:q, i:i}); }); });
+    CH.forEach(function(ch){ if(KSET[kSet](ch.no)) ch.qs.forEach(function(q, i){ if(!q.subs) p.push({ch:ch, q:q, i:i}); }); });
     return p;
   }
   function nextQ(){
@@ -244,8 +268,28 @@
     math(kHost.firstChild);
   }
   $('#kar-next').addEventListener('click', nextQ);
-  kAll.addEventListener('change', function(){ last = -1; nextQ(); });
+  $$('#kar-set button').forEach(function(b){
+    b.addEventListener('click', function(){
+      kSet = b.dataset.set; last = -1;
+      $$('#kar-set button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      nextQ();
+    });
+  });
   nextQ();
+
+  // ---------- ara sınav cevap anahtarı
+  if($('#vize-list') && VZ.qs.length){
+    $('#vize-list').innerHTML = VZ.qs.map(function(q, i){
+      return qHTML(VZ, q, 'vz-' + i, q.go ? '<p class="muted vz-go">Konu: <a href="#b' + q.go + '">Bölüm ' + q.go + ' →</a></p>' : '');
+    }).join('');
+    $('#vize-score').textContent = scoreTxt(VZ);
+    var vOpen = $('#vize-open');
+    vOpen.addEventListener('click', function(){
+      var all = $$('#vize-list details.ex-sol'), open = !all.every(function(d){ return d.open; });
+      all.forEach(function(d){ d.open = open; });
+      vOpen.textContent = open ? 'Bütün çözümleri kapat' : 'Bütün çözümleri aç';
+    });
+  }
 
   // ---------- yönlendirme
   function route(){

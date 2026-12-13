@@ -471,6 +471,9 @@ ol.karar{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:
 ol.karar li{counter-increment:k;position:relative;padding-left:64px}
 ol.karar li::before{content:counter(k);position:absolute;left:20px;top:20px;width:30px;height:30px;border-radius:50%;background:var(--dif-soft);color:var(--dif);font-weight:700;display:grid;place-items:center;font-size:.92rem}
 .go-link{font-weight:600;text-decoration:none;font-size:.95rem;width:fit-content}
+.dif h2.son-h{font-size:1.05rem;margin:26px 0 12px;color:var(--ink-2)}
+.dif .read>h2.son-h:first-child,#son-all>h2.son-h:first-child{margin-top:0}
+.dif .vz-go{margin:0;font-size:.9rem}
 .qeq{overflow-x:auto;overflow-y:hidden}
 .mopts{display:flex;flex-wrap:wrap;gap:6px}
 .qz .mopts button.opt{display:inline-flex;font-size:.88rem;border-radius:999px;padding:5px 12px}

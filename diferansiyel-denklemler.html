@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diferansiyel Denklemler · Vize Haftası</title>
+<title>Diferansiyel Denklemler · Final</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,12 +32,12 @@
 <section class="view" data-view="home">
   <div class="hero">
     <div class="hero-row"><span class="badge lg c-dif">DD</span>
-      <div><h1>Diferansiyel Denklemler</h1><p class="muted">Vize: Perşembe, 5 Kasım · 12:30 · A305, A201, A203, A311, Lab1</p></div></div>
-    <p class="sub">Dr. Ahmet Mollaoğulları'nın ara sınav ders notları, Bölüm 1–8. Her bölümde konu anlatımı, formüller, notlardaki bütün soruların (boş bırakılan alıştırmalar dahil) adım adım çözümü ve soru taktikleri var. Cevapların hepsini bilgisayarda yerine koyarak kontrol ettim.</p>
+      <div><h1>Diferansiyel Denklemler</h1><p class="muted">Final: tarih henüz belli değil · Vize 5 Kasım'da yapıldı</p></div></div>
+    <p class="sub">Dr. Ahmet Mollaoğulları'nın ders notları, Bölüm 1–13. Finalde yeni gelen konular Bölüm 9–13 (yüksek dereceli birinci mertebe denklemler, sabit katsayılı lineer denklemler, Cauchy–Euler); en üstte onlar var. Her bölümde konu anlatımı, formüller, notlardaki bütün soruların (boş bırakılan alıştırmalar dahil) adım adım çözümü ve soru taktikleri var. Cevapların hepsini bilgisayarda yerine koyarak kontrol ettim.</p>
   </div>
 
   <div class="section">
-    <a class="card wide-card" href="#yontem"><span class="label">Önce buradan</span><h3>Hangi yöntemi kullanacağım?</h3><p class="desc">Sınavda en çok zaman kaybettiren şey denklemin tipini tanımak. Sırayla sorulacak 9 soruluk karar listesi: ayrılabilir mi, homojen mi, tam mı, lineer mi, Bernoulli mi, Riccati mi?</p><span class="go">Aç →</span></a>
+    <a class="card wide-card" href="#yontem"><span class="label">Önce buradan</span><h3>Hangi yöntemi kullanacağım?</h3><p class="desc">Sınavda en çok zaman kaybettiren şey denklemin tipini tanımak. Final konuları için 10, vize konuları için 9 soruluk karar listesi: p'ye göre mi, Clairaut mu, Lagrange mı, sabit katsayılı mı, Cauchy–Euler mi?</p><span class="go">Aç →</span></a>
   </div>
 
   <div id="dif-chapters"></div>
@@ -45,27 +45,30 @@
   <div class="section">
     <div class="section-title"><h2>Sınav için</h2></div>
     <div class="grid">
-      <a class="card" href="#test"><span class="label">25 denklem</span><h3>Yöntem tanıma testi</h3><p class="desc">Denklemi gör, yöntemi seç. Çözmeden sadece tipini tanıma alıştırması; yanlışta neden yanlış olduğu yazıyor.</p><span class="go">Başla →</span></a>
-      <a class="card" href="#karisik"><span class="label">Rastgele</span><h3>Karışık pratik</h3><p class="desc">Bölüm adı söylenmeden rastgele bir soru gelir; sınavdaki gibi önce yöntemi sen bul.</p><span class="go">Başla →</span></a>
-      <a class="card" href="#formul"><h3>Formül kâğıdı</h3><p class="desc">Sekiz bölümün bütün formülleri tek sayfada. Yazdırılabilir.</p><span class="go">Aç →</span></a>
+      <a class="card" href="#vize"><span class="label">9 soru</span><h3>Ara sınav cevap anahtarı</h3><p class="desc">Bu dönemin vize soruları, hocanın cevap anahtarıyla adım adım çözüm. Final soruları da bu tarzda gelir.</p><span class="go">Aç →</span></a>
+      <a class="card" href="#test"><span class="label">20 + 25 denklem</span><h3>Yöntem tanıma testi</h3><p class="desc">Denklemi gör, yöntemi seç. Final ve vize konuları için ayrı iki set; yanlışta neden yanlış olduğu yazıyor.</p><span class="go">Başla →</span></a>
+      <a class="card" href="#karisik"><span class="label">Rastgele</span><h3>Karışık pratik</h3><p class="desc">Bölüm adı söylenmeden rastgele bir soru gelir; sınavdaki gibi önce yöntemi sen bul. Final, vize ya da hepsi.</p><span class="go">Başla →</span></a>
+      <a class="card" href="#formul"><h3>Formül kâğıdı</h3><p class="desc">On üç bölümün bütün formülleri tek sayfada. Yazdırılabilir.</p><span class="go">Aç →</span></a>
       <a class="card" href="#hata"><h3>Taktikler ve sık hatalar</h3><p class="desc">Her bölümün soru çözme taktikleri ve en çok puan kaybettiren hatalar.</p><span class="go">Aç →</span></a>
-      <a class="card" href="#dikkat"><span class="label">10 yer</span><h3>Notlardaki hatalar</h3><p class="desc">Notta yazım hatası olan ya da yazıldığı gibi çözülemeyen sorular ve doğru halleri.</p><span class="go">Aç →</span></a>
-      <a class="card" href="#son"><h3>Son 10 dakika</h3><p class="desc">Sınav kapısında bakılacak 12 satır: her yöntemin tek formülü.</p><span class="go">Aç →</span></a>
+      <a class="card" href="#dikkat"><span class="label">11 yer</span><h3>Notlardaki hatalar</h3><p class="desc">Notta yazım hatası olan ya da yazıldığı gibi çözülemeyen sorular ve doğru halleri.</p><span class="go">Aç →</span></a>
+      <a class="card" href="#son"><h3>Son 10 dakika</h3><p class="desc">Sınav kapısında bakılacak satırlar: final ve vize konularında her yöntemin tek formülü.</p><span class="go">Aç →</span></a>
     </div>
   </div>
 
   <div class="section">
     <div class="section-title"><h2>Orijinal kaynak</h2><p>Hocanın ders notu</p></div>
     <div class="grid wide">
-      <div class="card"><span class="label">PDF</span><h3>Ders notları (ara sınav konuları)</h3><div class="files"><a href="kaynaklar/diferansiyel/ders-notlari-arasinav.pdf" target="_blank" rel="noopener"><span class="ic pdf">PDF</span><span>Diferansiyel Denklemler · Bölüm 1–8 · 2026-2027 Güz</span><span class="sz">61 sayfa · 218 KB</span></a></div></div>
+      <div class="card"><span class="label">PDF</span><h3>Ders notları</h3><div class="files"><a href="kaynaklar/diferansiyel/ders-notlari-final.pdf" target="_blank" rel="noopener"><span class="ic pdf">PDF</span><span>Ara sınav sonrası · Bölüm 9–13 · 2026-2027 Güz</span><span class="sz">66 sayfa · 252 KB</span></a><a href="kaynaklar/diferansiyel/ders-notlari-arasinav.pdf" target="_blank" rel="noopener"><span class="ic pdf">PDF</span><span>Ara sınav konuları · Bölüm 1–8 · 2026-2027 Güz</span><span class="sz">61 sayfa · 218 KB</span></a></div></div>
+      <div class="card"><span class="label">PDF</span><h3>Ara sınav cevap anahtarı</h3><div class="files"><a href="kaynaklar/diferansiyel/arasinav-cevap-anahtari.pdf" target="_blank" rel="noopener"><span class="ic pdf">PDF</span><span>2026-2027 Güz ara sınav çözümleri</span><span class="sz">5 sayfa · 103 KB</span></a></div></div>
     </div>
   </div>
 </section>
 
 <section class="view" data-view="yontem" hidden>
   <a class="back" href="#">← Tüm bölümler</a>
-  <div class="view-head"><span class="label">Sınav için</span><h1>Hangi yöntemi kullanacağım?</h1><p class="muted lead">Birinci mertebe bir denklem gelince bu soruları sırayla sor; ilk "evet" dediğin yöntemle çöz. Bir denklem birden çok tipe uyabilir (ör. hem ayrılabilir hem lineer); o zaman hangisi kısa sürüyorsa onu seç.</p></div>
-  <div class="read"><div id="karar"></div>
+  <div class="view-head"><span class="label">Sınav için</span><h1>Hangi yöntemi kullanacağım?</h1><p class="muted lead">Bir denklem gelince bu soruları sırayla sor; ilk "evet" dediğin yöntemle çöz. Bir denklem birden çok tipe uyabilir; o zaman hangisi kısa sürüyorsa onu seç.</p></div>
+  <div class="read"><h2 class="son-h">Final konuları · Bölüm 9–13</h2><div id="karar-f"></div>
+    <h2 class="son-h">Vize konuları · birinci mertebe, birinci derece (Bölüm 5–8)</h2><div id="karar"></div>
     <div class="pager"><a class="btn" href="#">← Tüm bölümler</a><a class="btn primary" href="#test">Yöntem tanıma testi →</a></div></div>
 </section>
 
@@ -73,7 +76,7 @@
   <a class="back" href="#">← Tüm bölümler</a>
   <div class="view-head"><span class="label">Sınav için</span><h1>Yöntem tanıma testi</h1><p class="muted lead">Her denklem için hangi yöntemle çözüleceğini seç. Birden çok doğru varsa hepsi yeşil yanar. Çözmen gerekmiyor, sadece tanı.</p></div>
   <div class="read">
-    <div class="toolbar ex-bar"><button class="btn" type="button" id="test-again">Karıştır, baştan başla</button><span class="score" id="test-score"></span></div>
+    <div class="toolbar ex-bar"><span class="seg" id="test-set" role="group" aria-label="Soru seti"><button type="button" data-set="f" aria-pressed="true">Final · 20</button><button type="button" data-set="v" aria-pressed="false">Vize · 25</button></span><button class="btn" type="button" id="test-again">Karıştır, baştan başla</button><span class="score" id="test-score"></span></div>
     <div class="quiz" id="test-list"></div>
   </div>
 </section>
@@ -82,8 +85,17 @@
   <a class="back" href="#">← Tüm bölümler</a>
   <div class="view-head"><span class="label">Sınav için</span><h1>Karışık pratik</h1><p class="muted lead">Notlardaki sorulardan rastgele biri. Hangi bölümden geldiğini görmeden çöz; takılırsan önce "Hangi bölümden?" kısmını aç.</p></div>
   <div class="read">
-    <div class="toolbar ex-bar"><button class="btn primary" type="button" id="kar-next">Başka soru</button><label class="ex-ok"><input type="checkbox" id="kar-all"> 1–4. bölümleri de kat</label></div>
+    <div class="toolbar ex-bar"><button class="btn primary" type="button" id="kar-next">Başka soru</button><span class="seg" id="kar-set" role="group" aria-label="Hangi bölümler"><button type="button" data-set="f" aria-pressed="true">Final · 9–13</button><button type="button" data-set="v" aria-pressed="false">Vize · 5–8</button><button type="button" data-set="h" aria-pressed="false">Hepsi</button></span></div>
     <div id="kar-q"></div>
+  </div>
+</section>
+
+<section class="view" data-view="vize" hidden>
+  <a class="back" href="#">← Tüm bölümler</a>
+  <div class="view-head"><span class="label">Sınav için</span><h1>Ara sınav cevap anahtarı</h1><p class="muted lead">2026-2027 Güz ara sınavının 9 sorusu. Cevaplar hocanın cevap anahtarından; adımları açtım, eksik kalan kısımları (Soru 7'de çarpanın denklemi tam yaptığını gösterme gibi) tamamladım. Final soruları da büyük ihtimalle bu tarzda: tanım boşluğu, gösteriniz, dönüşümle çözünüz, başlangıç değer problemi.</p></div>
+  <div class="read">
+    <div class="toolbar ex-bar"><button class="btn" type="button" id="vize-open">Bütün çözümleri aç</button><span class="ex-score" id="vize-score"></span><a class="btn" href="kaynaklar/diferansiyel/arasinav-cevap-anahtari.pdf" target="_blank" rel="noopener">Orijinal cevap anahtarı (PDF)</a></div>
+    <div class="ex-list" id="vize-list"></div>
   </div>
 </section>
 
@@ -117,11 +129,12 @@
 
 </main>
 
-<footer class="site">Kaynak: Dr. Ahmet Mollaoğulları, Diferansiyel Denklemler ders notları (ara sınav konuları), 2026-2027 Güz. Kişisel çalışma notudur.</footer>
+<footer class="site">Kaynak: Dr. Ahmet Mollaoğulları, Diferansiyel Denklemler ders notları (ara sınav konuları ve ara sınav sonrası), ara sınav cevap anahtarı, 2026-2027 Güz. Kişisel çalışma notudur.</footer>
 
-<script defer src="assets/dif-data-1.js"></script>
-<script defer src="assets/dif-data-2.js"></script>
-<script defer src="assets/dif.js"></script>
+<script defer src="assets/dif-data-1.js?v=f1"></script>
+<script defer src="assets/dif-data-2.js?v=f1"></script>
+<script defer src="assets/dif-data-3.js?v=f1"></script>
+<script defer src="assets/dif.js?v=f1"></script>
 <script defer src="assets/cizgi.js?v=sl9"></script>
 <script defer src="assets/izle.js?v=7"></script>
 </body>
