@@ -3,55 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>T3 Mülakat · Hasan'ın çalışma notları</title>
+<title>T3 Mülakat · Eğitmen-Mentör hazırlığı</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=t3-1">
+<link rel="stylesheet" href="assets/t3.css?v=3">
 </head>
 <body>
-<header class="topbar"><div class="in">
-  <a class="brand" href="./"><i></i>Final Hazırlığı</a>
-  <nav aria-label="Dersler">
-    <a href="t3-mulakat.html" class="on" aria-current="page">T3 Mülakat</a>
-    <a href="yazilim-muhendisligi.html">Yazılım Müh.</a>
-    <a href="veri-yapilari.html">Veri Yapıları</a>
-    <a href="yapay-zeka.html">Yapay Zeka</a>
-    <a href="diferansiyel-denklemler.html">Diferansiyel</a>
-    <a href="kutle-enerji-denklikleri.html">Kütle Enerji</a>
-    <a href="dogal-dil-isleme.html">Doğal Dil</a>
-  </nav>
-</div></header>
-<main class="page t3" id="t3-main">
+<header class="top"><nav aria-label="T3 Mülakat">
+  <a class="logo" href="#" aria-label="T3 Mülakat ana sayfa"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#102c35"/><path d="M7 21L31 9 21 33l-3-10z" fill="#6aebc4"/><path d="M18 23L31 9 15 20z" fill="white"/></svg>T3 Mülakat</a>
+  <a class="site-link" href="./">← Ders sitesi</a>
+  <a class="btn dark" href="#mulakat" data-practice>Prova yap <span>↗</span></a>
+</nav></header>
+<main id="t3-main" class="t3">
 <section class="view" data-view="home">
   <div class="hero">
-    <div class="hero-row"><span class="badge lg c-t3">T3</span><div><span class="label">Eğitmen-Mentör Bursu · 1. parça</span><h1>T3 Mülakat</h1></div></div>
-    <p class="sub">Hasan · ÇOMÜ Bilgisayar Mühendisliği 4. sınıf · Alanya. Unuttuğun temelleri yeniden kur, deneyimini kendi cümlelerinle anlat.</p>
-    <p><time datetime="2026-12-17T21:00:00+03:00">17 Aralık 2026 Perşembe · 21:00 TSİ</time> · Google Meet</p>
-    <div class="t3-count"><span class="label">Mülakata kalan</span><strong data-t3-countdown>Hesaplanıyor…</strong></div>
-    <div class="t3-progress"><label for="t3-progress">Hazır modüllerde ilerlemen</label><progress id="t3-progress" max="6" value="0"></progress><p id="t3-progress-text" role="status"></p><p id="t3-storage" class="muted"></p></div>
-    <div class="note"><b class="t">Bu parçada</b><p>6 modül tam ders, araç ve quiz ile hazır. 16 modül “yakında” olarak kayıtlı. İlerleme yalnızca hazır modüllerden hesaplanır ve bu tarayıcıda saklanır. Proje taslaklarındaki doğrulanacak alanları kendi belgelerinle tamamla.</p></div>
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i> Eğitmen-Mentör Bursu</span>
+      <h1>Merhaba, Hasan.</h1>
+      <p><time datetime="2026-12-17T21:00:00+03:00">17 Aralık 2026 · 21:00 TSİ</time> · Google Meet</p>
+      <div class="countdown" data-t3-countdown role="timer" aria-label="Mülakata kalan süre">
+        <div><b>00</b>gün</div><div><b>00</b>saat</div><div><b>00</b>dakika</div><div><b>00</b>saniye</div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 246" fill="none">
+        <defs>
+          <linearGradient id="body" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#83c6be"/></linearGradient>
+          <g id="rotor"><ellipse rx="43" ry="13" fill="#83edda" fill-opacity=".09" stroke="#8efce4" stroke-opacity=".55" stroke-dasharray="6 4"/><g transform="scale(1 .3)"><g class="prop"><path d="M0 0C-30-12-42-5-42 0Q-25 8 0 0C30 12 42 5 42 0Q25-8 0 0" fill="#aaf5e6"/></g></g><circle r="5" fill="#fff"/></g>
+        </defs>
+        <g stroke="#85ddce" opacity=".28"><circle cx="168" cy="123" r="114" stroke-dasharray="2 7"/><circle cx="168" cy="123" r="93"/><circle cx="168" cy="123" r="77" stroke-dasharray="5 8"/><path d="M168 0v246M20 123h300" stroke-dasharray="2 5"/></g>
+        <g transform="rotate(-10 170 120)"><g class="float">
+          <path d="M90 95L262 164M249 97L68 161" stroke="#08232b" stroke-width="18" stroke-linecap="round"/>
+          <path d="M90 90L262 159M249 92L68 156" stroke="url(#body)" stroke-width="11" stroke-linecap="round"/>
+          <path d="M135 131l-8 34h14M198 134l9 32h-14" stroke="#a6d8cd" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="153" y="136" width="33" height="23" rx="7" fill="#051e28" stroke="#79cab9"/><circle cx="169" cy="148" r="8" stroke="#468d91" stroke-width="3"/><circle cx="171" cy="146" r="3" fill="#ffe29b"/>
+          <path d="M111 119Q167 86 226 120L207 143Q167 155 126 141Z" fill="#509390"/>
+          <path d="M111 118Q168 74 226 118L206 132Q167 147 128 132Z" fill="url(#body)"/>
+          <path d="M150 108Q169 98 189 108L182 118H156Z" fill="#183c46"/><path d="M159 110h20" stroke="#75efbd" stroke-width="3"/>
+          <path d="M68 157v-16M262 160v-16M90 90V74M249 92V76" stroke="#619994" stroke-width="12"/><path d="M68 161h1M262 164h1" stroke="#ffce72" stroke-width="6" stroke-linecap="round"/>
+          <use href="#rotor" x="90" y="74"/><use href="#rotor" x="249" y="76"/><use href="#rotor" x="68" y="141"/><use href="#rotor" x="262" y="144"/>
+        </g></g>
+        <path d="M8 68h19m-9-10v19M291 191h20m-10-10v20" stroke="#8ddbd3"/><circle cx="130" cy="38" r="4" fill="#ffcc72"/>
+      </svg>
+    </div>
+    <div class="overview">
+      <div class="ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="49"/><circle id="t3-progress" cx="56" cy="56" r="49" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><strong id="percent">%0</strong></div>
+      <p id="t3-progress-text" role="status"></p>
+      <a href="#drone-temel" id="resume" class="btn mint">Çalışmaya başla →</a>
+    </div>
   </div>
-  <a class="card t3-last" href="#son-saat"><span class="label">Hızlı tekrar</span><h3>Son 1 saat</h3><p>Yeni konu yerine teknik özet, gerçek sayılar, sesli prova ve Meet kontrolü.</p><span class="go">Tekrar kartını aç →</span></a>
+  <p id="t3-storage" role="status"></p>
+  <div class="shortcuts">
+    <a class="shortcut" href="#son-saat"><span class="square" data-icon="clock"></span><div><b>Son 1 saat</b><small>4 adımda hızlı tekrar</small></div><span>↗</span></a>
+    <a class="shortcut" href="#karisik"><span class="square" data-icon="shuffle"></span><div><b>Rastgele 5 soru</b><small>Farklı konuları birlikte çöz</small></div><span>↗</span></a>
+    <a class="shortcut" href="#mulakat" data-practice><span class="square" data-icon="mic"></span><div><b>Mülakat provası</b><small>Soru kartları ve 60 sn sayaç</small></div><span>↗</span></a>
+  </div>
+  <div class="library"><h2>Çalışma modülleri</h2><label class="search"><span data-icon="search"></span><input id="t3-search" type="search" aria-label="Modül ara" placeholder="Konu veya proje ara"></label></div>
+  <div id="filters" aria-label="Kategoriler" role="group"></div>
   <div id="t3-parts"></div>
+  <p id="empty" hidden>Bu aramada modül bulunamadı. <button class="btn" id="clear-search">Filtreleri temizle</button></p>
+</section>
+<section class="view" data-view="karisik" hidden>
+  <a class="back" href="#">← Tüm modüller</a>
+  <div class="view-head"><span class="label">Hızlı test</span><h1 tabindex="-1">Rastgele 5 soru</h1></div>
+  <div class="read" id="mix"></div>
 </section>
 <section class="view" data-view="son-saat" hidden>
   <a class="back" href="#">← Tüm modüller</a>
-  <div class="view-head"><h1 tabindex="-1">Son 1 saat</h1><p class="muted">Dört kısa blok; yeni ders eklemeden bildiklerini toparla.</p></div>
+  <div class="view-head"><h1 tabindex="-1">Son 1 saat</h1><p class="muted">Dört kısa adımda bildiklerini toparla.</p></div>
   <div class="read">
     <div class="box"><h2>60–40 dakika · Teknik temel</h2><p>İtki ve ağırlık dengesi; FC–ESC–motor ayrımı; IMU ve GPS; PID’nin üç bileşeni. Bakımda pervanesiz test, pre-arm mesajları ve tek değişkenle teşhis. ESP32’de giriş–işlem–çıkış, ADC ve PWM farkı, 3,3 V lojik.</p></div>
-    <div class="box"><h2>40–25 dakika · Ben ne yaptım?</h2><p>InterKey: kurucu/proje lideri, ESP32 akıllı gidon. Binary Health: modeli ben eğittim, 16. olduk. AURA.AI: otomasyon ve SQL. Diğer projelerde kendi payını ekip işinden ayır; doğrulanmayan mimari/sonuç söyleme.</p></div>
-    <div class="box"><h2>25–10 dakika · Sesli anlat</h2><p>Tanıtımını 60 saniyede söyle. Bir gerçek deneyimi STAR ile anlat. “Zor öğrenci” için dinle, küçük hedef koy, uygulat ve geri bildirim ver. Güvenlik ihlalinde önce uygulamayı durdur.</p><a href="#mulakat">Prova aracına git →</a></div>
+    <div class="box"><h2>40–25 dakika · Ben ne yaptım?</h2><p>InterKey: kurucu/proje lideri, ESP32 akıllı gidon. Binary Health: modeli ben eğittim, 16. olduk. AURA.AI: otomasyon ve SQL. Her örnekte kişisel katkını ekip sonucundan ayrı söyle.</p></div>
+    <div class="box"><h2>25–10 dakika · Sesli anlat</h2><p>Tanıtımını 60 saniyede söyle. Bir gerçek deneyimi STAR ile anlat. “Zor öğrenci” için dinle, küçük hedef koy, uygulat ve geri bildirim ver. Güvenlik ihlalinde önce uygulamayı durdur.</p><a href="#mulakat" data-practice>Prova aracına git →</a></div>
     <div class="box"><h2>Son 10 dakika · Bağlantı ve sakinlik</h2><p>Davetindeki Meet bağlantısını, mikrofon/kamera seçimini, şarjı, interneti ve sessiz ortamı kontrol et. Bildirimleri sustur. Davetteki katılım talimatını izle. Soruyu dinle, düşünmek için kısa dur, gerekirse açıklama iste.</p></div>
     <div class="box"><h2>Sayıların tek kaydı</h2><p>~250 kişinin eğitimine katkı · 16. olduk · 800 kağıt uçak · 2 dönem · 1000+ kulüp üyesi · 45 teşekkür belgesi.</p><p id="t3-number-note"></p></div>
   </div>
 </section>
 <noscript><div class="note">Dersleri, quizleri ve ilerlemeyi açmak için JavaScript’i etkinleştir. Mülakat: 17 Aralık 2026 21:00 TSİ, Google Meet.</div></noscript>
 </main>
-<footer class="site">Kişisel hazırlık notları; resmî burs içeriği değildir. Deneyimler kullanıcı listesinden, teknik kontroller resmî dokümanlardan derlendi.<br><a href="https://ardupilot.org/copter/docs/what-is-a-multicopter-and-how-does-it-work.html">ArduPilot: multirotor</a> · <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html">Espressif: PWM</a> · <a href="https://iha.shgm.gov.tr/">SHGM: güncel mevzuata bak</a></footer>
-<script defer src="assets/t3-data.js"></script>
-<script defer src="assets/t3-tools.js"></script>
-<script defer src="assets/t3-app.js"></script>
+<footer class="site">T3 Mülakat · Hasan’ın kişisel çalışma notları<br><a href="https://ardupilot.org/copter/docs/what-is-a-multicopter-and-how-does-it-work.html">ArduPilot: multirotor</a> · <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html">Espressif: PWM</a> · <a href="https://iha.shgm.gov.tr/">SHGM: güncel mevzuata bak</a></footer>
+<script defer src="assets/t3-data.js?v=3"></script>
+<script defer src="assets/t3-lessons.js?v=3"></script>
+<script defer src="assets/t3-labs.js?v=3"></script>
+<script defer src="assets/t3-tools.js?v=3"></script>
+<script defer src="assets/t3-checks.js?v=3"></script>
+<script defer src="assets/t3-motion.js?v=3"></script>
+<script defer src="assets/t3-practice.js?v=3"></script>
+<script defer src="assets/t3-app.js?v=3"></script>
 </body>
 </html>
