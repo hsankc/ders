@@ -16,6 +16,7 @@
 <header class="topbar"><div class="in">
   <a class="brand" href="./"><i></i>Final Hazırlığı</a>
   <nav aria-label="Dersler">
+    <a href="t3-mulakat.html">T3 Mülakat</a>
     <a href="yazilim-muhendisligi.html">Yazılım Müh.</a>
     <a href="veri-yapilari.html">Veri Yapıları</a>
     <a href="yapay-zeka.html">Yapay Zeka</a>
@@ -42,6 +43,8 @@
 <script>
 (function(){
   var C = [
+    {k:'t3', ini:'T3', name:'T3 Mülakat', href:'t3-mulakat.html', fin:1, t3:true,
+     stTxt:'6 modül hazır · 16 yakında', desc:'17 Aralık 2026 · 21:00 TSİ · Google Meet. Drone, bakım, ESP32, projeler, liderlik/mentorluk ve sesli mülakat provası.'},
     {k:'vy', ini:'VY', name:'Veri Yapıları', href:'veri-yapilari.html', fin:1,
      stTxt:'Final notları hazır', desc:'Final: Hafta 6–9 eklendi (heap ve sonrası). Vize konuları Hafta 1–6 da duruyor: konu özetleri, çıkmış soruların çözümleri, ders kodları ve slaytlar.'},
     {k:'yz', ini:'YZ', name:'Yapay Zeka', href:'yapay-zeka.html', fin:1,
@@ -72,14 +75,23 @@
       var tagCls = c.fin ? 'tag ok' : 'tag';
       var inner =
         '<div class="hero-row"><span class="badge c-' + c.k + '">' + c.ini + '</span>' +
-        '<div style="min-width:0"><h3>' + esc(c.name) + '</h3><p class="meta">Final tarihi henüz belli değil</p></div></div>' +
+        '<div style="min-width:0"><h3>' + esc(c.name) + '</h3><p class="meta">' + (c.t3 ? '17 Aralık 2026 · 21:00 TSİ · Google Meet' : 'Final tarihi henüz belli değil') + '</p></div></div>' +
         '<p class="desc">' + esc(c.desc) + '</p>' +
+        (c.t3 ? '<p class="meta" data-t3-card-countdown></p>' : '') +
                 '<div class="foot"><span class="' + tagCls + '">' + esc(c.stTxt) + '</span></div>' +
         (c.href ? '<span class="go">Notları aç →</span>' : '');
       return c.href ? '<a class="card" href="' + c.href + '">' + inner + '</a>' : '<div class="card dim">' + inner + '</div>';
     }).join('');
   }
   paint();
+  function t3Countdown(){
+    var el=document.querySelector('[data-t3-card-countdown]');
+    if(!el)return;
+    var s=Math.max(0,Math.floor((new Date('2026-12-17T21:00:00+03:00')-Date.now())/1000));
+    el.textContent=s ? Math.floor(s/86400)+' gün '+Math.floor(s%86400/3600)+' saat '+Math.floor(s%3600/60)+' dakika '+s%60+' saniye kaldı' : 'Planlanan mülakat saati geldi / geçti.';
+  }
+  t3Countdown();
+  setInterval(t3Countdown,1000);
   setInterval(paint, 60000);
 })();
 </script>
