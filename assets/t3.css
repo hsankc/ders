@@ -173,6 +173,36 @@ details a{display:block}
 .controls [data-play]{flex:1.35;background:var(--mint);color:var(--deep);border-color:transparent}
 .knob{display:block;border-top:1px solid #31505a;padding-top:10px;font-size:.94rem}
 .knob b{color:var(--mint);float:right}
+/* Drone atölyesi */
+.t3-tool .d-scope{display:block;max-width:430px;background:radial-gradient(ellipse at center,#1a4755,var(--deep) 80%);border-radius:15px;overflow:hidden}
+.d-spin{animation:spin 1.15s linear 3}
+.d-wobble{transform-origin:160px 109px;animation:imbalance 1.45s ease-in-out}
+@keyframes imbalance{24%{transform:rotate(-12deg) scale(.85)}70%{transform:rotate(195deg) scale(.65)}100%{transform:rotate(360deg)}}
+.d-answers,.d-picks,.d-wizard,.d-evidence{display:grid;gap:10px}
+.d-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+.d-evidence,.d-wizard{background:var(--bg);border-radius:14px;padding:16px}
+.d-wizard h3{font-size:1.12rem;line-height:1.35}
+.d-wizard .btn:disabled{opacity:.78}
+.d-answers .btn{justify-content:start;text-align:left}
+.d-picks .btn{justify-content:center;text-align:center;padding-inline:8px}
+.t3-tool .okc{border-color:#4eaa76}
+.t3-tool .badc{border-color:#db927c}
+[data-tool=preflight] fieldset{border:1px solid var(--line);border-radius:12px;gap:4px;padding:10px 14px}
+[data-tool=preflight] .t3-check{font-weight:500;gap:12px;line-height:1.4}
+[data-tool=preflight] label:has(:checked){color:var(--tone)}
+.d-inspect{border-top:1px solid #41606c;padding-top:12px;display:grid;gap:10px}
+.d-inspect button{font-size:.88rem;padding:7px 11px;border:1px solid #52717a;border-radius:10px;min-height:42px}
+.d-inspect button[aria-pressed=true]{background:var(--mint);color:var(--deep);font-weight:600}
+.d-inspect output{font-size:.96rem;color:#dcf7fa;line-height:1.5}
+.stage [data-piece]{cursor:pointer}
+.stage [data-piece]:hover,.stage [data-piece].d-lit{filter:drop-shadow(0 0 3px #fdd78d)}
+.stage [data-piece].d-muted{opacity:.47}
+@media(max-width:560px){
+  .d-wizard{padding:12px}
+  .d-picks .btn{font-size:.85rem}
+  .d-inspect .t3-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .d-inspect button{padding-inline:4px}
+}
 @media(max-width:970px){
   .hero{grid-template-columns:1.4fr .9fr 177px;padding:30px 26px;gap:6px}
   .overview{padding-left:19px}

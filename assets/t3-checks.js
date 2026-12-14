@@ -1,21 +1,5 @@
 // Her ders için [soru, doğru cevap, çeldirici]. Seçenek sırası görünümde belirlenir.
 window.T3Checks = {
-  'drone-temel': [
-    ["Dört motorlu multirotorun adı?","Quad","Sabit kanat"],
-    ["İvmesiz asılı uçuşta dikey itki?","Ağırlığa eşit","Ağırlığın iki katı"],
-    ["KV katsayısı neyi ifade eder?","Yüksüz devir/volt","Motor gücü"],
-    ["Standart 4S LiPo’nun nominal gerilimi?","14,8 V","16,8 V"],
-    ["Açısal hızı hangi sensör ölçer?","Jiroskop","Barometre"],
-    ["Birikmiş hatayla hangi terim ilgilenir?","I","D"]
-  ],
-  'drone-yapim': [
-    ["Seçimde yük değişirse neyi tekrar hesaplarsın?","Toplam kütle ve itkiyi","Yalnız yazılım sürümünü"],
-    ["Masa üstü motor testinde pervaneler?","Hepsi çıkarılır","Bir tanesi takılır"],
-    ["Klasik gaz kalibrasyonu her protokolde gerekir mi?","Hayır","Evet"],
-    ["5 Ah ve sürekli 25C etiketi kaç amper verir?","125 A","25 A"],
-    ["Arm edilmiyorsa ilk bilgi kaynağın?","Pre-arm mesajı","Kamera görüntüsü"],
-    ["Nedeni ayırmak için bir denemede kaç değişkeni değiştirirsin?","Bir","Hepsini"]
-  ],
   'esp32-gomulu': [
     ["Program kalıcı olarak nerede saklanır?","Flash","RAM"],
     ["Klasik ESP32 GPIO lojik düzeyi?","3,3 V","5 V"],

@@ -12,8 +12,8 @@ window.T3Motion = (function(){
   const label=(x,y,s,c=white,z=13)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+z+'" text-anchor="middle" font-weight="600">'+s+'</text>';
   const arrow=(x,y,X,Y,c=mint)=> line(x,y,X,Y,c,3)+'<path d="M0 0l-9 -5v10z" transform="translate('+X+' '+Y+') rotate('+Math.atan2(Y-y,X-x)*180/Math.PI+')" fill="'+c+'"/>';
   const node=(x,y,s,on,w=96)=>rect(x-w/2,y-16,w,32,on?mint:ink,8,on?mint:'#46717e')+label(x,y+4,s,on?deep:white,12);
-  function scene(id,step,title,frames,draw,knob){
-    (scenes[id] ||= []).push({step,title,frames,draw,knob});
+  function scene(id,step,title,frames,draw,knob,options){
+    (scenes[id] ||= []).push({step,title,frames,draw,knob,...options});
   }
   // Sürecin o ana kadar izlenen kısmı ve sıradaki bağlantı.
   function flow(id,step,title,stages){
@@ -97,10 +97,10 @@ window.T3Motion = (function(){
     rect(47+i*65,115-76*clamp(t+1-i),50,76*clamp(t+1-i),mint,5)+label(72+i*65,83,'3,7 V',i<=k?ink:white)).join('')+
     label(170,152,(k+1)+'S  ·  '+(3.7*(k+1)).toFixed(1)+' V  ·  '+(3.7*(k+1)*v).toFixed(1)+' Wh',gold,16),['Kapasite (Ah)',1,10,5]);
   flow('drone-yapim',5,'Arıza kaydını oluştur',[
-    ['Belirti','Örnek olayda simülasyon kaydının görüntüsü takılıyor. Belirtiyi zamanıyla yaz.'],
-    ['Koşul','Aynı sahnenin yerel kaydı akıcı. Sorun yalnız canlı görüntüde gözleniyor.'],
-    ['Tek değişken','Aynı örnek kaydı farklı bir oynatıcıyla dene ve kare sürelerini karşılaştır.'],
-    ['Sonuç','Ölçümü ilk değerle karşılaştır. Değişmeyen sonuç da olası nedenleri daraltır.']
+    ['Belirti','Ön sol motor, kol değişiminden sonra sürtüyor. Aracı kullanımdan ayır. Tarihi ve motor konumunu kaydet.'],
+    ['Koşul','Güç ayrılmış ve pervaneler sökülmüş. Yeni kol daha ince, eski vida izin verilen derinliği aşıyor.'],
+    ['Tek değişken','Önce olası sargı hasarını değerlendirt. Hasar olmadığı doğrulanırsa uygun uzunluktaki vidayı kullan.'],
+    ['Sonuç','Çan serbest dönüyor mu? Pervanesiz doğrulama sonucunu ve başka hangi kontrollerin kaldığını ayrı yaz.']
   ]);
   flow('iha-mevzuat',1,'Üç kontrol, tek karar',[
     ['Araç','Sınıfı, kullanım amacını ve gerekli kaydı incele.'],['Pilot','Yeterlik, pilot kaydı ve atama koşullarını kontrol et.'],
@@ -380,12 +380,16 @@ window.T3Motion = (function(){
       ['Teknik temel','Projeler','Sesli prova','Meet kontrolü'].map((s,i)=>label(240,43+i*33,s,i===k?gold:dim,14)).join('');
   });
 
+  window.T3DroneMotion({scene,clamp,at,range,line,rect,dot,label,arrow,mint,gold,white,dim,ink,deep,blue});
+  for(const id of Object.keys(scenes)){
+    if(id.startsWith('drone-'))scenes[id].sort((a,b)=>a.step-b.step);
+  }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let stopActive=()=>{};
   function mount(root,model){
     const {title,frames,draw,knob}=model,max=frames.length-1;
     root.innerHTML='<div class="scene-head"><b>'+title+'</b><span></span></div>'+
-      '<svg class="stage" viewBox="0 0 340 178" role="img" aria-label="'+title+'"></svg>'+
+      '<svg class="stage" viewBox="0 0 340 '+(model.height||178)+'" role="img" aria-label="'+title+'"></svg>'+
       '<p class="caption" aria-live="polite"></p>'+
       '<input type="range" class="scrub" min="0" max="'+max+'" step="1" value="0" aria-label="Anlatım adımı">'+
       '<div class="controls"><button type="button" data-prev>← Geri</button><button type="button" data-play>▶ Oynat</button><button type="button" data-next-step>İleri →</button></div>'+
@@ -431,6 +435,7 @@ window.T3Motion = (function(){
     scrub.oninput=()=>seek(Number(scrub.value));
     if(param)param.oninput=()=>{get('.knob b').textContent=param.value;render(position);};
     render(0);
+    model.attach?.(root,{seek,refresh:()=>render(position)});
   }
   window.addEventListener('hashchange',()=>stopActive());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopActive();});

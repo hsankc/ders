@@ -9,7 +9,7 @@
   const jump=(id,label)=>button(esc(label),'data-jump="'+id+'"','link');
   const find=id=>modules.find(m=>m.id===id);
   const categories=[
-    ['flight','Havacılık / İHA','#086485','#dff1fc','drone-temel drone-yapim iha-mevzuat goruntuleme-radyo simulasyon'],
+    ['flight','Havacılık / İHA','#086485','#dff1fc','drone-temel drone-montaj drone-yazilim drone-yapim iha-mevzuat goruntuleme-radyo simulasyon'],
     ['chip','Gömülü sistemler','#056752','#d8f5e9','esp32-gomulu ble-wifi 3d-baski mavlink-ros2'],
     ['ai','Yapay zekâ','#6944a8','#eee6ff','yapay-zeka goruntu-isleme'],
     ['chain','Blockchain','#955409','#fff0d5','blockchain'],
@@ -133,12 +133,21 @@
     }
     return parts;
   }
+  function toolBox(m,tool=m.tool){
+    const id=m.id+'-'+(tool===m.tool?'tool':tool);
+    return '<div class="box t3-tool" tabindex="-1" id="'+id+'" data-tool="'+tool+'"></div>';
+  }
   function lesson(m,l,i){
     const key=m.id+':'+i,[prompt,correct,other]=T3Checks[m.id][i];
     const index=(prompt.length+correct.length+i)%2;
+    const parts=l[1].includes('\n')?l[1].split('\n'):chunks(l[1]);
+    const visuals='<div class="visuals" data-scenes="'+i+'"></div>';
+    // İlk parça tanıtımının hemen ardından çizim, sonra teknik ayrıntılar.
+    const visualAfter=i===0&&m.toolsAt?0:parts.length-1;
     return '<article class="lesson" tabindex="-1" id="'+m.id+'-step-'+i+'">'+
-      chunks(l[1]).map((chunk,j)=>'<div class="box lesson-part">'+(j?'':'<span class="label">Adım '+(i+1)+' / '+m.lessons.length+'</span><h2>'+esc(l[0])+'</h2>')+'<p>'+esc(chunk)+'</p></div>').join('')+
-      '<div class="visuals" data-scenes="'+i+'"></div><div class="check" data-quick="'+key+'" data-right="'+index+'">'+
+      parts.map((chunk,j)=>'<div class="box lesson-part">'+(j?'':'<span class="label">Adım '+(i+1)+' / '+m.lessons.length+'</span><h2>'+esc(l[0])+'</h2>')+'<p>'+esc(chunk)+'</p></div>'+(j===visualAfter?visuals:'')).join('')+
+      (m.toolsAt?.[i]?toolBox(m,m.toolsAt[i]):'')+
+      '<div class="check" data-quick="'+key+'" data-right="'+index+'">'+
       '<span class="label">Hızlı kontrol</span><b>'+esc(prompt)+'</b><div class="t3-actions">'+
       (index?[other,correct]:[correct,other]).map((o,j)=>button(esc(o),'data-answer="'+j+'"')).join('')+
       '</div><p role="status"></p><label class="t3-check"><input type="checkbox" data-step="'+key+'"> Bu adımı çalıştım</label></div></article>';
@@ -153,14 +162,17 @@
       m.needs.map((n,i)=>'<li><input type="checkbox" aria-label="'+esc(n)+'" data-step="'+m.id+':'+i+'">'+jump(m.id+'-step-'+i,n)+'</li>').join('')+
       '</ol><details class="scene-list"><summary>Animasyonlar · '+T3Motion.scenes[m.id].length+'</summary>'+
       T3Motion.scenes[m.id].map((item,i)=>jump(m.id+'-scene-'+i,'▷ '+item.title)).join('')+
-      '</details><div class="t3-actions">'+jump(m.id+'-tool',m.id==='mulakat'?'Prova kartları':'Araca git')+jump(m.id+'-quiz','Sorulara git')+'</div></aside>'+
+      '</details><div class="t3-actions">'+jump(m.id+'-tool',m.toolLabel||(m.id==='mulakat'?'Prova kartları':'Araca git'))+
+      Object.entries(m.extraLinks||{}).map(([id,name])=>jump(m.id+'-'+id,name)).join('')+
+      (m.toolsAt?jump(m.id+'-say','Mülakat yanıtı'):'')+
+      jump(m.id+'-quiz','Sorulara git')+'</div></aside>'+
       '<div class="read">'+m.lessons.map((l,i)=>lesson(m,l,i)).join('')+
       table(m.table)+'<div class="box"><h2>Kodla pekiştir</h2><p class="muted">'+esc(m.code.lang)+'</p>'+
       button('Kodu kopyala','data-copy="'+m.id+'"')+'<pre tabindex="0"><code>'+esc(m.code.text)+'</code></pre><p role="status" data-copy-result></p></div>'+
       (m.id==='projelerim'?projects():'')+(m.id==='mulakat'?'<div class="note">'+esc(D.numberNote)+'</div>':'')+
-      '<div class="box t3-tool" tabindex="-1" id="'+m.id+'-tool" data-tool="'+m.tool+'"></div>'+
+      (m.toolsAt?'':toolBox(m))+
       (m.sources?'<details class="box"><summary>Kaynaklar</summary>'+m.sources.map(([name,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>').join('')+'</details>':'')+
-      '<div class="box t3-say"><h2>Mülakatta böyle söyle</h2><blockquote>“'+esc(m.say)+'”</blockquote>'+button('Cümleyi kopyala','data-say="'+m.id+'"')+'<p role="status" data-copy-result></p></div>'+
+      '<div class="box t3-say" id="'+m.id+'-say" tabindex="-1"><h2>Mülakatta böyle söyle</h2><blockquote>“'+esc(m.say)+'”</blockquote>'+button('Cümleyi kopyala','data-say="'+m.id+'"')+'<p role="status" data-copy-result></p></div>'+
       quiz(m)+'<div class="box"><label class="t3-check"><input type="checkbox" data-done="'+m.id+'"> Bu modülü tamamladım</label>'+
       (next?'<a class="btn primary" href="#'+next.id+'">Sırada '+esc(next.title)+' →</a>':'<a class="btn primary" href="#son-saat">Son 1 saat →</a>')+
       '<a class="btn" href="#">Tüm modüllere dön →</a></div></div></div>'+
@@ -267,7 +279,7 @@
     // Sayısal alan ve sürgü aynı değeri kullanır. Sıfırlama iki denetimi de günceller.
     all('.t3-tool').forEach(root=>{
       const source=get('input[type="number"],select',root);
-      if(!source || get('input[type="range"]',root))return;
+      if(!source || root.dataset.noSlider || get('input[type="range"]',root))return;
       const isSelect=source.tagName==='SELECT';
       const label=document.createElement('label');
       label.className='tool-slider';
