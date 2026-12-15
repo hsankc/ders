@@ -10,6 +10,7 @@
   const find=id=>modules.find(m=>m.id===id);
   const categories=[
     ['flight','Havacılık / İHA','#086485','#dff1fc','drone-temel drone-montaj drone-yazilim drone-yapim iha-mevzuat goruntuleme-radyo simulasyon'],
+    ['rotor','Drone sistemleri','#0b6f7a','#dcf4f4','drone-aero drone-guc drone-sensor drone-kontrol drone-haberlesme drone-gorev drone-emniyet'],
     ['chip','Gömülü sistemler','#056752','#d8f5e9','esp32-gomulu ble-wifi 3d-baski mavlink-ros2'],
     ['ai','Yapay zekâ','#6944a8','#eee6ff','yapay-zeka goruntu-isleme'],
     ['chain','Blockchain','#955409','#fff0d5','blockchain'],
@@ -20,6 +21,7 @@
   const ordered=categories.flatMap(c=>c.ids.map(find));
   const paths={
     flight:'M2 14L22 3 14 22l-3-8-9 0Zm9 0L22 3',
+    rotor:'M9 9l6 6M15 9l-6 6M3 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0M15 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M15 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
     chip:'M5 5h14v14H5zm4 4h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
     ai:'M12 6a4 4 0 0 0-8 1v1a5 5 0 0 0 0 8 4 4 0 0 0 8 2V6Zm0 0a4 4 0 0 1 8 1v1a5 5 0 0 1 0 8 4 4 0 0 1-8 2M4 8q4 0 4 3m12-3q-4 0-4 3M8 16q0-2 4-2m4 2q0-2-4-2',
     chain:'M12 2l9 5v10l-9 5-9-5V7zm0 10L3 7m9 5 9-5m-9 5v10M7.5 4.5l9 5',
@@ -162,12 +164,12 @@
       m.needs.map((n,i)=>'<li><input type="checkbox" aria-label="'+esc(n)+'" data-step="'+m.id+':'+i+'">'+jump(m.id+'-step-'+i,n)+'</li>').join('')+
       '</ol><details class="scene-list"><summary>Animasyonlar · '+T3Motion.scenes[m.id].length+'</summary>'+
       T3Motion.scenes[m.id].map((item,i)=>jump(m.id+'-scene-'+i,'▷ '+item.title)).join('')+
-      '</details><div class="t3-actions">'+jump(m.id+'-tool',m.toolLabel||(m.id==='mulakat'?'Prova kartları':'Araca git'))+
+      '</details><div class="t3-actions">'+(m.tool||m.id==='mulakat'?jump(m.id+'-tool',m.toolLabel||(m.id==='mulakat'?'Prova kartları':'Araca git')):'')+
       Object.entries(m.extraLinks||{}).map(([id,name])=>jump(m.id+'-'+id,name)).join('')+
       (m.toolsAt?jump(m.id+'-say','Mülakat yanıtı'):'')+
       jump(m.id+'-quiz','Sorulara git')+'</div></aside>'+
       '<div class="read">'+m.lessons.map((l,i)=>lesson(m,l,i)).join('')+
-      table(m.table)+'<div class="box"><h2>Kodla pekiştir</h2><p class="muted">'+esc(m.code.lang)+'</p>'+
+      (m.table?table(m.table):'')+'<div class="box"><h2>Kodla pekiştir</h2><p class="muted">'+esc(m.code.lang)+'</p>'+
       button('Kodu kopyala','data-copy="'+m.id+'"')+'<pre tabindex="0"><code>'+esc(m.code.text)+'</code></pre><p role="status" data-copy-result></p></div>'+
       (m.id==='projelerim'?projects():'')+(m.id==='mulakat'?'<div class="note">'+esc(D.numberNote)+'</div>':'')+
       (m.toolsAt?'':toolBox(m))+
