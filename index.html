@@ -29,11 +29,11 @@
 <main class="page">
   <div class="hero">
     <h1>Aralık 2026 Final Hazırlığı</h1>
-    <p class="sub">Final tarihleri henüz belli değil. Final materyali gelen dersler en üstte; vize notları da yerinde duruyor. Her ders bölüm bölüm kartlara ayrıldı, istediğin parçayı istediğin sırayla çalışabilirsin.</p>
+    <p class="sub">Final takvimi açıklandı (28 Aralık – 5 Ocak). Dersler sınav sırasına göre dizildi; vize notları da yerinde duruyor. Her ders bölüm bölüm kartlara ayrıldı, istediğin parçayı istediğin sırayla çalışabilirsin.</p>
   </div>
 
   <div class="section">
-    <div class="section-title"><h2>Dersler</h2><p>Final notu hazır olanlar önce</p></div>
+    <div class="section-title"><h2>Dersler</h2><p>Sınav sırasına göre</p></div>
     <div class="grid wide" id="courses"></div>
   </div>
 </main>
@@ -45,24 +45,26 @@
   var C = [
     {k:'t3', ini:'T3', name:'T3 Mülakat', href:'t3-mulakat.html', fin:1, t3:true,
      stTxt:'22 modül · Araçlar ve quizler', desc:'İHA, gömülü sistemler, yapay zekâ, yazılım ve mentörlük dersleri. Proje anlatımları, sesli prova ve son 1 saat tekrarı.'},
-    {k:'vy', ini:'VY', name:'Veri Yapıları', href:'veri-yapilari.html', fin:1,
+    {k:'vy', at:'2026-12-29T11:00:00+03:00', room:'A305, A201, A203, A311, Lab1, Elk.Lab', ini:'VY', name:'Veri Yapıları', href:'veri-yapilari.html', fin:1,
      stTxt:'Final notları hazır', desc:'Final: Hafta 6–9 eklendi (heap ve sonrası). Vize konuları Hafta 1–6 da duruyor: konu özetleri, çıkmış soruların çözümleri, ders kodları ve slaytlar.'},
-    {k:'yz', ini:'YZ', name:'Yapay Zeka', href:'yapay-zeka.html', fin:1,
+    {k:'yz', at:'2027-01-05T12:00:00+03:00', room:'A201, A203, Lab1', ini:'YZ', name:'Yapay Zeka', href:'yapay-zeka.html', fin:1,
      stTxt:'Final notları hazır', desc:'Final: Hafta 10–13 eklendi. CNN, NLP ve Naive Bayes, RNN/LSTM, attention ve Transformer, BERT/GPT/T5, Mamba. Slayt slayt hoca anlatımı, çözümlü sorular, animasyonlar, test.'},
-    {k:'dif', ini:'DD', name:'Diferansiyel Denklemler', href:'diferansiyel-denklemler.html', fin:1,
+    {k:'dif', at:'2026-12-30T11:00:00+03:00', room:'A305, A201, A203, A311, Lab1', ini:'DD', name:'Diferansiyel Denklemler', href:'diferansiyel-denklemler.html', fin:1,
      stTxt:'Final notları hazır', desc:'Final: Bölüm 9–13 (birinci mertebe yüksek dereceli, yüksek mertebe lineer denklemler) ve ara sınav cevap anahtarı. Bütün soruların adım adım çözümü, yöntem tanıma testi.'},
-    {k:'ym', ini:'YM', name:'Yazılım Mühendisliği', href:'yazilim-muhendisligi.html', fin:1,
+    {k:'ym', at:'2026-12-28T14:00:00+03:00', room:'A305, A201, A203, Lab1', ini:'YM', name:'Yazılım Mühendisliği', href:'yazilim-muhendisligi.html', fin:1,
      stTxt:'Final notları hazır', desc:'Final için Bölüm 8, 14, 17, 22, 23 ve 5. Sistem modelleri, nesne yönelimli tasarım, hızlı geliştirme, doğrulama ve geçerleme, yazılım testi ve proje yönetimi. Vize notları da sayfada.'},
     {k:'ked', ini:'KED', name:'Kütle ve Enerji Denklikleri', href:'kutle-enerji-denklikleri.html',
      stTxt:'Vize notları', desc:'Hafta 1–9: birimler, konsantrasyon, yoğunluk, sıcaklık–basınç, kütle denkliği. Animasyonlar, çözümlü örnekler, PDF\'ler.'},
-    {k:'ddi', ini:'DDİ', name:'Doğal Dil İşlemeye Giriş', href:'dogal-dil-isleme.html',
+    {k:'ddi', at:'2026-12-31T15:00:00+03:00', room:'A201, A203, Lab1', ini:'DDİ', name:'Doğal Dil İşlemeye Giriş', href:'dogal-dil-isleme.html',
      stTxt:'Vize notları', desc:'Vize çalışma kartları. Final materyali gelince eklenecek.'}
   ];
+  C.sort(function(a,b){ return (a.at?0:1)-(b.at?0:1) || (a.at||'').localeCompare(b.at||'') || (a.t3?1:0)-(b.t3?1:0); });
   var GUN = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   var esc = function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
   function when(iso){
     var d = new Date(iso.slice(0,10) + 'T12:00:00+03:00');
-    return GUN[d.getUTCDay()] + ', ' + d.getUTCDate() + ' Kasım · ' + iso.slice(11,16);
+    var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    return d.getUTCDate() + ' ' + AY[d.getUTCMonth()] + ' ' + GUN[d.getUTCDay()] + ' · ' + iso.slice(11,16);
   }
   function left(iso){
     var ms = new Date(iso) - new Date();
@@ -75,9 +77,9 @@
       var tagCls = c.fin ? 'tag ok' : 'tag';
       var inner =
         '<div class="hero-row"><span class="badge c-' + c.k + '">' + c.ini + '</span>' +
-        '<div style="min-width:0"><h3>' + esc(c.name) + '</h3><p class="meta">' + (c.t3 ? '17 Aralık 2026 · 21:00 TSİ · Google Meet' : 'Final tarihi henüz belli değil') + '</p></div></div>' +
+        '<div style="min-width:0"><h3>' + esc(c.name) + '</h3><p class="meta">' + (c.t3 ? '17 Aralık 2026 · 21:00 TSİ · Google Meet' : c.at ? 'Final: ' + when(c.at) + ' · ' + esc(c.room) : 'Final tarihi yok') + '</p></div></div>' +
         '<p class="desc">' + esc(c.desc) + '</p>' +
-        (c.t3 ? '<p class="meta" data-t3-card-countdown></p>' : '') +
+        (c.t3 ? '<p class="meta" data-t3-card-countdown></p>' : c.at ? '<p class="meta"><b>' + left(c.at) + '</b></p>' : '') +
                 '<div class="foot"><span class="' + tagCls + '">' + esc(c.stTxt) + '</span></div>' +
         (c.href ? '<span class="go">Notları aç →</span>' : '');
       return c.href ? '<a class="card" href="' + c.href + '">' + inner + '</a>' : '<div class="card dim">' + inner + '</div>';
